@@ -1,0 +1,50 @@
+import type { Viec } from './core/day';
+import { isRealDate } from './core/profile';
+
+export const FIRST = '2027-01-01';
+export const LAST = '2028-01-25';
+const VIEC: string[] = ['mo-hang', 'xin-viec', 'ky-ket', 'di-xa'] satisfies Viec[];
+
+export type Route =
+  | { screen: 'ngay'; date: string }
+  | { screen: 'thang'; month: string; viec: Viec | null }
+  | { screen: 'ho-so' };
+
+const inRange = (date: string) => date >= FIRST && date <= LAST;
+export const clampDate = (date: string): string => (date < FIRST ? FIRST : date > LAST ? LAST : date);
+
+export function parseRoute(hash: string, today: string): Route {
+  const [path = '', query = ''] = hash.replace(/^#\/?/, '').split('?');
+  const [screen, arg = ''] = path.split('/');
+  if (screen === 'ho-so') return { screen };
+  if (screen === 'ngay' && isRealDate(arg) && inRange(arg)) return { screen, date: arg };
+  if (screen === 'thang' && isRealDate(`${arg}-01`) && inRange(`${arg}-01`)) {
+    const viec = new URLSearchParams(query).get('viec') ?? '';
+    return { screen, month: arg, viec: VIEC.includes(viec) ? (viec as Viec) : null };
+  }
+  return { screen: 'ngay', date: clampDate(today) };
+}
+
+const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+const addDays = (date: string, n: number) => iso(Date.parse(`${date}T00:00:00Z`) + n * 864e5);
+
+/** Ngày cách n ngày; null nếu ra ngoài lịch. */
+export function shiftDate(date: string, n: number): string | null {
+  const next = addDays(date, n);
+  return inRange(next) ? next : null;
+}
+
+export function shiftMonth(month: string, n: number): string | null {
+  const [y, m] = month.split('-').map(Number) as [number, number];
+  const next = iso(Date.UTC(y, m - 1 + n, 1));
+  return inRange(next) ? next.slice(0, 7) : null;
+}
+
+/** 7 ngày từ thứ Hai đến Chủ Nhật của tuần chứa ngày này (có thể gồm ngày ngoài lịch). */
+export function weekOf(date: string): string[] {
+  const monday = addDays(date, -((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+}
+
+export const dayHref = (date: string) => `#/ngay/${date}`;
+export const monthHref = (month: string, viec: Viec | null) => `#/thang/${month}${viec ? `?viec=${viec}` : ''}`;

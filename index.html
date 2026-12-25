@@ -3,30 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Lịch Vận Mệnh</title>
+    <meta name="theme-color" content="#F2E8D3" />
+    <title>Lịch Vận Mệnh 2027</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <main>
-      <h1>Tra ngày</h1>
-      <form id="form">
-        <label>Ngày dương lịch
-          <input id="date" type="date" min="2027-01-01" max="2028-01-25" value="2027-01-03" required />
-        </label>
-        <label>Ngày sinh (dương lịch)
-          <input id="birth" type="date" min="1900-01-01" max="2026-12-31" />
-        </label>
-        <label>Giờ sinh (giờ Việt Nam)
-          <input id="time" type="time" />
-        </label>
-        <label>Nơi sinh
-          <select id="place"><option value="">Chưa chọn</option></select>
-        </label>
-      </form>
-      <section id="result" aria-live="polite"></section>
-      <footer>Tính theo lịch truyền thống, chỉ để tham khảo.</footer>
-    </main>
+    <noscript>App cần bật JavaScript để tính lịch.</noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

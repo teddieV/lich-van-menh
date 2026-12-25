@@ -1,0 +1,91 @@
+import type { Calendar } from '../calendar';
+import { loiDan, VIEC_ALL, VIEC_NAME } from '../core/advice';
+import { bacNgay, type Bac, type DayInfo, type Viec } from '../core/day';
+import { dayOf, lunarSpan, monthOf, weekday } from '../core/format';
+import { dayHref, monthHref, shiftMonth } from '../route';
+import { arrow, footNav, h, NOTE } from './dom';
+
+const TEN_BAC: Record<Bac, string | null> = { 'dai-cat': 'đại cát', tot: 'tốt', 'xung-nang': 'xung nặng', xung: 'xung tuổi', thuong: null };
+const lunarShort = (d: DayInfo) => `${d.lunar.day}/${d.lunar.month}`;
+
+function cell(d: DayInfo, viec: Viec | null, today: string): HTMLElement {
+  const bac = bacNgay(d);
+  const hop = viec !== null && d.viecHop.includes(viec);
+  const first = d.lunar.day === 1;
+  const label = [`${weekday(d.date)} ngày ${dayOf(d.date)}`, TEN_BAC[bac], `âm lịch ${lunarShort(d)}`, hop && `hợp ${VIEC_NAME[viec].toLowerCase()}`];
+  return h(
+    'a',
+    {
+      class: `cell ${bac}${viec && !hop ? ' dim' : ''}${hop && bac === 'thuong' ? ' match' : ''}`,
+      href: dayHref(d.date),
+      'aria-label': label.filter(Boolean).join(', '),
+      'aria-current': d.date === today ? 'date' : null,
+    },
+    h('span', { class: 'cell-n' }, String(dayOf(d.date))),
+    h('span', { class: `cell-l${first ? ' first' : ''}` }, first ? lunarShort(d) : String(d.lunar.day)),
+  );
+}
+
+const dateBlock = (d: DayInfo) =>
+  h('span', { class: `date-block ${bacNgay(d)}` }, h('span', { class: 'date-n' }, String(dayOf(d.date))), h('span', { class: 'date-wd' }, weekday(d.date)));
+
+const goodCard = (d: DayInfo) =>
+  h('a', { class: 'day-card', href: dayHref(d.date) }, dateBlock(d),
+    h('span', {},
+      h('span', { class: 'small' }, `${d.canChi} · ${lunarShort(d)} âm · Trực ${d.truc}`),
+      h('span', { class: 'chips' }, ...d.viecHop.map((v) => h('span', { class: 'fit-chip' }, VIEC_NAME[v])))));
+
+function goodList(month: string, days: DayInfo[], viec: Viec | null, cal: Calendar): HTMLElement {
+  const match = (d: DayInfo) => (viec ? d.viecHop.includes(viec) : d.daiCat);
+  const list = days.filter(match);
+  const what = viec ? `ngày hợp ${VIEC_NAME[viec].toLowerCase()}` : 'ngày đại cát';
+  const later = list.length ? null : cal.days.find((d) => d.date.slice(0, 7) > month && match(d));
+  return h(
+    'section',
+    {},
+    h('h2', { class: 'section-title good' }, list.length ? `${list.length} ${what} tháng này` : `Tháng này không có ${what}`),
+    viec && list.some((d) => !d.daiCat) && h('p', { class: 'small' }, 'Ô xanh là ngày đại cát. Ô vàng là ngày thường, chỉ hợp việc.'),
+    list.length > 0 && h('div', { class: 'cards' }, ...list.map(goodCard)),
+    later && h('p', { class: 'small' }, 'Ngày gần nhất sau đó: ', h('a', { href: dayHref(later.date) }, `${weekday(later.date)}, ${dayOf(later.date)}/${monthOf(later.date)}/${later.date.slice(0, 4)}`)),
+  );
+}
+
+export function monthScreen(month: string, viec: Viec | null, cal: Calendar, today: string): HTMLElement {
+  const days = cal.days.filter((d) => d.date.startsWith(month));
+  const blanks = (new Date(`${month}-01T00:00:00Z`).getUTCDay() + 6) % 7;
+  const xung = days.filter((d) => d.kind === 'HUNG');
+  const prev = shiftMonth(month, -1);
+  const next = shiftMonth(month, 1);
+  const legend: [Bac, string][] = [['dai-cat', 'Đại cát'], ['tot', 'Tốt'], ['xung-nang', 'Xung nặng'], ['xung', 'Xung tuổi']];
+
+  return h(
+    'main',
+    { class: 'month' },
+    h('header', { class: 'bar' },
+      arrow('prev', 'Tháng trước', prev && monthHref(prev, viec)),
+      h('div', { class: 'bar-title' },
+        h('h1', {}, `Tháng ${monthOf(`${month}-01`)} · ${month.slice(0, 4)}`),
+        h('p', { class: 'small' }, `Âm lịch ${lunarSpan(days)}`)),
+      arrow('next', 'Tháng sau', next && monthHref(next, viec))),
+    h('div', { class: 'filters', role: 'group', 'aria-label': 'Lọc theo việc' },
+      ...[null, ...VIEC_ALL].map((v) =>
+        h('button', { type: 'button', class: 'filter', 'data-key': `loc-${v}`, 'aria-pressed': String(v === viec), onclick: () => location.replace(monthHref(month, v)) },
+          v ? VIEC_NAME[v] : 'Tất cả'))),
+    h('div', { class: 'grid-sheet' },
+      h('div', { class: 'grid-head', 'aria-hidden': 'true' }, ...['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((x) => h('span', {}, x))),
+      h('div', { class: 'grid' }, ...Array.from({ length: blanks }, () => h('span', {})), ...days.map((d) => cell(d, viec, today)))),
+    h('p', { class: 'legend' },
+      ...legend.map(([bac, name]) => h('span', {}, h('i', { class: `swatch ${bac}` }), name)),
+      h('span', {}, '· số nhỏ là ngày âm')),
+    cal.tuoi
+      ? null
+      : h('p', { class: 'warn' }, 'Chưa có hồ sơ nên lịch chưa tô ngày tốt, xấu. ', h('a', { href: '#/ho-so' }, 'Nạp hồ sơ')),
+    (cal.tuoi || viec) && goodList(month, days, viec, cal),
+    xung.length > 0 && h('section', { class: 'ink-block clash' },
+      h('h2', {}, 'Ngày xung · giữ mồm giữ miệng'),
+      ...xung.map((d) => h('a', { href: dayHref(d.date) }, dateBlock(d),
+        h('span', {}, `${d.canChi} · `, d.level === 'nặng' ? h('b', {}, 'xung nặng') : 'xung tuổi', ` · Trực ${d.truc}`, h('br'), loiDan(d))))),
+    footNav(['Hôm nay', dayHref(today)], ['Hồ sơ', '#/ho-so']),
+    h('footer', {}, h('p', { class: 'note' }, NOTE)),
+  );
+}
