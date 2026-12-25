@@ -14,7 +14,15 @@ export interface Claim {
 }
 export interface SystemClaims { system: string; claims: Claim[] }
 export interface Conflict { title: string; note: string; sides: { says: string; claimIds: string[] }[] }
-export interface Focus { title: string; why: string; claimIds: string[]; months: string[]; actions: string[] }
+export interface Focus {
+  title: string;
+  why: string;
+  claimIds: string[];
+  months: string[];
+  actions: string[];
+  /** Ngày đại cát nên dùng, kèm việc hợp của ngày đó. */
+  days?: { date: string; viec: string[] }[];
+}
 
 /** Phần do AI viết. */
 export interface YearSource {
@@ -43,6 +51,17 @@ export interface YearReport extends Omit<YearSource, 'convergences'> {
   convergences: Convergence[];
   /** Mã các claim chỉ một hệ nói. */
   singletons: string[];
+}
+
+/** Ngày dẫn trong trọng tâm phải là ngày đại cát có thật và hợp đúng việc đã ghi. */
+export function checkFocusDays(focus: Focus[], calendar: { date: string; daiCat: boolean; viecHop: string[] }[]): void {
+  const byDate = new Map(calendar.map((d) => [d.date, d]));
+  for (const { date, viec } of focus.flatMap((f) => f.days ?? [])) {
+    const day = byDate.get(date);
+    if (!day?.daiCat) throw new Error(`${date} không phải ngày đại cát trong lịch`);
+    const sai = viec.filter((v) => !day.viecHop.includes(v));
+    if (sai.length) throw new Error(`${date} không hợp việc: ${sai.join(', ')}`);
+  }
 }
 
 /** Kiểm tra phần AI viết và tính các trường suy ra được, để độ cụ thể không do AI tự chấm lại. */

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { buildReport, type Claim, type YearSource } from '../src/core/year-report';
+import { buildReport, checkFocusDays, type Claim, type YearSource } from '../src/core/year-report';
 
 const claim = (id: string, over: Partial<Claim> = {}): Claim => ({
   id, theme: 'su-nghiep', claim: 'c', basis: 'b', timing: null, polarity: 'thuan', specificity: 2, ...over,
@@ -43,5 +43,25 @@ describe('từ chối dữ liệu ghép sai', () => {
     ['thiếu basis', source({ systems: [{ system: 'Bát Tự', claims: [claim('BT-1', { basis: ' ' })] }] }), /basis/],
   ])('%s', (_name, src, message) => {
     expect(() => buildReport(src)).toThrow(message);
+  });
+});
+
+describe('ngày cụ thể trong trọng tâm', () => {
+  const lich = [
+    { date: '2027-07-02', daiCat: true, viecHop: ['xin-viec', 'di-xa'] },
+    { date: '2027-08-03', daiCat: false, viecHop: [] },
+  ];
+  const withDays = (days: { date: string; viec: string[] }[]) =>
+    buildReport(source({ focus: [{ title: 'f', why: 'w', claimIds: [], months: [], actions: [], days }] })).focus;
+
+  test('ngày đại cát hợp đúng việc thì nhận', () => {
+    expect(() => checkFocusDays(withDays([{ date: '2027-07-02', viec: ['xin-viec'] }]), lich)).not.toThrow();
+  });
+  test.each([
+    ['không phải đại cát', { date: '2027-08-03', viec: [] }],
+    ['không hợp việc đã ghi', { date: '2027-07-02', viec: ['ky-ket'] }],
+    ['không có trong lịch', { date: '2029-01-01', viec: [] }],
+  ])('từ chối ngày %s', (_name, day) => {
+    expect(() => checkFocusDays(withDays([day]), lich)).toThrow(day.date);
   });
 });

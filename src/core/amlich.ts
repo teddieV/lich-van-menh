@@ -53,7 +53,7 @@ function newMoon(k: number): number {
 }
 
 /** Kinh độ Mặt Trời (radian, 0..2π) tại một thời điểm Julius. */
-function sunLongitude(jdn: number): number {
+export function sunLongitude(jdn: number): number {
   const T = (jdn - 2451545.0) / 36525;
   const T2 = T * T;
   const M = 357.5291 + 35999.0503 * T - 0.0001559 * T2 - 0.00000048 * T * T2;

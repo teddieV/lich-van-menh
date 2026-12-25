@@ -1,8 +1,10 @@
 import { solarToLunar } from './core/amlich';
 import { formatLongitude, moonTransit, natalChart } from './core/astro';
 import { batTu } from './core/battu';
+import loiNhac from '../data/loi-nhac.json';
 import { canChiName, dayInfo, yearCanChi, type DayInfo } from './core/day';
 import { lifePath, personalNumbers } from './core/numerology';
+import { buildReminders } from './core/reminder';
 import { PLACES } from './places';
 
 const dateInput = document.querySelector<HTMLInputElement>('#date')!;
@@ -11,8 +13,12 @@ const timeInput = document.querySelector<HTMLInputElement>('#time')!;
 const placeInput = document.querySelector<HTMLSelectElement>('#place')!;
 const result = document.querySelector<HTMLElement>('#result')!;
 
+const VIEC = { 'mo-hang': 'Mở hàng', 'xin-viec': 'Xin việc', 'ky-ket': 'Ký kết', 'di-xa': 'Đi xa' };
+const DATES = Array.from({ length: 390 }, (_, i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10));
+
 function title(d: DayInfo, coTuoi: boolean): string {
   if (!coTuoi) return 'Nhập ngày sinh để xem ngày hợp hay xung tuổi';
+  if (d.daiCat) return `Đại cát (${d.level})`;
   if (d.kind === 'CAT') return `Ngày tốt (${d.level})`;
   if (d.kind === 'HUNG') return d.level === 'nặng' ? 'Nên tránh (xung nặng)' : 'Nên tránh (xung tuổi)';
   return 'Ngày thường';
@@ -32,6 +38,8 @@ function render(): void {
     ['Âm lịch', `${d.lunar.day}/${d.lunar.month}${d.lunar.leap ? ' nhuận' : ''} năm ${canChiName(yearCanChi(d.lunar.year))}`],
     ['Can chi ngày', d.canChi],
     ['Sao trực nhật', `${d.star} (${d.hoangDao ? 'hoàng đạo' : 'hắc đạo'})`],
+    ['Trực', d.truc],
+    ['Việc hợp', d.viecHop.map((v) => VIEC[v]).join(', ') || 'Không có'],
     ['Ngày kiêng', kieng || 'Không phạm'],
     ['Giờ hoàng đạo', d.gioHoangDao.join(', ')],
     ['Hướng', `Hỷ Thần ${d.huong.hyThan}, Tài Thần ${d.huong.taiThan}`],
@@ -81,7 +89,10 @@ function render(): void {
     dd.textContent = v;
     dl.append(dt, dd);
   }
-  result.replaceChildren(h2, dl);
+  const nhac = buildReminders(DATES.map((x) => dayInfo(x, tuoi)), loiNhac).get(d.date)!;
+  const quote = document.createElement('blockquote');
+  quote.textContent = [nhac.text, nhac.note].filter(Boolean).join(' ');
+  result.replaceChildren(h2, quote, dl);
 }
 
 document.querySelector('#form')!.addEventListener('submit', (e) => e.preventDefault());

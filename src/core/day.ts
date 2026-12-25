@@ -1,5 +1,5 @@
 // Luật xem ngày, port từ reference/build_days.py.
-import { julianDay, parseIso, solarToLunar, type LunarDate } from './amlich';
+import { julianDay, parseIso, solarToLunar, sunLongitude, type LunarDate } from './amlich';
 
 export const CAN = ['Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ', 'Canh', 'Tân', 'Nhâm', 'Quý'] as const;
 export const CHI = ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi'] as const;
@@ -20,6 +20,19 @@ const TAI_THAN = ['Đông Nam', 'Đông Nam', 'Đông', 'Đông', 'Bắc', 'Nam'
 const TAM_NUONG = [3, 7, 13, 18, 22, 27];
 const NGUYET_KY = [5, 14, 23];
 
+/** 12 Trực, bắt đầu từ ngày có chi trùng chi tháng tiết khí. */
+const TRUC = ['Kiến', 'Trừ', 'Mãn', 'Bình', 'Định', 'Chấp', 'Phá', 'Nguy', 'Thành', 'Thu', 'Khai', 'Bế'];
+const TRUC_XAU = ['Phá', 'Nguy', 'Bế'];
+
+export type Viec = 'mo-hang' | 'xin-viec' | 'ky-ket' | 'di-xa';
+/** Việc và các Trực hợp với việc đó. */
+const VIEC_TRUC: [Viec, string[]][] = [
+  ['mo-hang', ['Mãn', 'Thành', 'Khai']],
+  ['xin-viec', ['Kiến', 'Định', 'Thành', 'Khai']],
+  ['ky-ket', ['Định', 'Thành', 'Khai']],
+  ['di-xa', ['Kiến', 'Bình', 'Thành', 'Khai']],
+];
+
 export interface CanChi {
   can: number;
   chi: number;
@@ -35,8 +48,22 @@ export interface DayInfo {
   huong: { hyThan: string; taiThan: string };
   tamNuong: boolean;
   nguyetKy: boolean;
+  truc: string;
   kind: 'CAT' | 'HUNG' | 'THUONG';
   level: 'nặng' | 'thường' | 'tam hợp' | 'lục hợp' | null;
+  daiCat: boolean;
+  /** Việc hợp làm; có thể có cả ở ngày thường. */
+  viecHop: Viec[];
+}
+
+export type Bac = 'dai-cat' | 'tot' | 'xung-nang' | 'xung' | 'thuong';
+
+/** Bậc của ngày để tô màu trên lịch. */
+export function bacNgay(d: DayInfo): Bac {
+  if (d.daiCat) return 'dai-cat';
+  if (d.kind === 'CAT') return 'tot';
+  if (d.kind === 'HUNG') return d.level === 'nặng' ? 'xung-nang' : 'xung';
+  return 'thuong';
 }
 
 export const canChiName = ({ can, chi }: CanChi) => `${CAN[can]} ${CHI[chi]}`;
@@ -48,6 +75,14 @@ export function dayCanChi(date: string): CanChi {
   const { day, month, year } = parseIso(date);
   const jd = julianDay(day, month, year);
   return { can: (jd + 9) % 10, chi: (jd + 1) % 12 };
+}
+
+/** Trực của ngày. Ngày có giao tiết tính cả ngày theo tiết mới, nên xét Mặt Trời lúc 24h giờ Việt Nam. */
+function trucOf(date: string, dayChi: number): string {
+  const { day, month, year } = parseIso(date);
+  const degrees = (sunLongitude(julianDay(day, month, year) + 5 / 24) * 180) / Math.PI;
+  const monthChi = Math.floor(((degrees - 315 + 360) % 360) / 30) + 2;
+  return TRUC[(dayChi - monthChi + 24) % 12]!;
 }
 
 const isXung = (a: number, b: number) => (a + 6) % 12 === b;
@@ -70,6 +105,9 @@ export function dayInfo(date: string, tuoi: CanChi | null): DayInfo {
   const tamNuong = TAM_NUONG.includes(lunar.day);
   const nguyetKy = NGUYET_KY.includes(lunar.day);
 
+  const truc = trucOf(date, cc.chi);
+  const sach = !tamNuong && !nguyetKy;
+
   let kind: DayInfo['kind'] = 'THUONG';
   let level: DayInfo['level'] = null;
   if (tuoi) {
@@ -77,11 +115,15 @@ export function dayInfo(date: string, tuoi: CanChi | null): DayInfo {
     if (isXung(cc.chi, tuoi.chi)) {
       kind = 'HUNG';
       level = isCanKhac(cc.can, tuoi.can) ? 'nặng' : 'thường';
-    } else if (hoangDao && quanHe && !tamNuong && !nguyetKy) {
+    } else if (hoangDao && quanHe && sach) {
       kind = 'CAT';
       level = quanHe;
     }
   }
+
+  const viecHop =
+    kind !== 'HUNG' && hoangDao && sach ? VIEC_TRUC.filter(([, trucs]) => trucs.includes(truc)).map(([viec]) => viec) : [];
+  const daiCat = kind === 'CAT' && !TRUC_XAU.includes(truc) && viecHop.length > 0;
 
   return {
     date,
@@ -95,7 +137,10 @@ export function dayInfo(date: string, tuoi: CanChi | null): DayInfo {
     huong: { hyThan: HY_THAN[cc.can % 5]!, taiThan: TAI_THAN[cc.can]! },
     tamNuong,
     nguyetKy,
+    truc,
     kind,
     level,
+    daiCat,
+    viecHop,
   };
 }
