@@ -8,6 +8,8 @@ const VIEC: string[] = ['mo-hang', 'xin-viec', 'ky-ket', 'di-xa'] satisfies Viec
 export type Route =
   | { screen: 'ngay'; date: string }
   | { screen: 'thang'; month: string; viec: Viec | null }
+  | { screen: 'nam' }
+  | { screen: 'tong-quan' }
   | { screen: 'ho-so' };
 
 const inRange = (date: string) => date >= FIRST && date <= LAST;
@@ -16,7 +18,7 @@ export const clampDate = (date: string): string => (date < FIRST ? FIRST : date 
 export function parseRoute(hash: string, today: string): Route {
   const [path = '', query = ''] = hash.replace(/^#\/?/, '').split('?');
   const [screen, arg = ''] = path.split('/');
-  if (screen === 'ho-so') return { screen };
+  if (screen === 'nam' || screen === 'tong-quan' || screen === 'ho-so') return { screen };
   if (screen === 'ngay' && isRealDate(arg) && inRange(arg)) return { screen, date: arg };
   if (screen === 'thang' && isRealDate(`${arg}-01`) && inRange(`${arg}-01`)) {
     const viec = new URLSearchParams(query).get('viec') ?? '';

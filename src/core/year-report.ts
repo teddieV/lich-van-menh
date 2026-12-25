@@ -18,6 +18,8 @@ export interface SystemClaims {
   soLieu?: string;
   /** Quy ước tính của hệ, ví dụ hệ chia nhà. */
   cachTinh?: string;
+  /** Điều cần biết trước khi đọc các mốc của hệ này. */
+  luuY?: string;
   claims: Claim[];
 }
 export interface Conflict { title: string; note: string; sides: { says: string; claimIds: string[] }[] }
@@ -37,6 +39,8 @@ export interface Focus {
 /** Phần do AI viết. */
 export interface YearSource {
   year: number;
+  /** Cung tiểu hạn của năm, lấy từ lá số Tử Vi. */
+  tieuHan?: string;
   systems: SystemClaims[];
   convergences: { title: string; summary: string; claimIds: string[] }[];
   conflicts: Conflict[];

@@ -6,6 +6,8 @@ describe('đường dẫn trong app', () => {
     expect(parseRoute('#/ngay/2027-07-07', '2027-03-01')).toEqual({ screen: 'ngay', date: '2027-07-07' });
     expect(parseRoute('#/thang/2027-07?viec=ky-ket', '2027-03-01')).toEqual({ screen: 'thang', month: '2027-07', viec: 'ky-ket' });
     expect(parseRoute('#/ho-so', '2027-03-01')).toEqual({ screen: 'ho-so' });
+    expect(parseRoute('#/nam', '2027-03-01')).toEqual({ screen: 'nam' });
+    expect(parseRoute('#/tong-quan', '2027-03-01')).toEqual({ screen: 'tong-quan' });
   });
   test.each(['', '#/ngay/2027-02-30', '#/ngay/2030-01-01', '#/thang/2027-13', '#/linh-tinh'])('"%s" thì về hôm nay', (hash) => {
     expect(parseRoute(hash, '2027-03-01')).toEqual({ screen: 'ngay', date: '2027-03-01' });

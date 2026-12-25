@@ -89,7 +89,7 @@ export function profileScreen(current: ProfileFile | null, onChange: () => void,
       clearProfile();
       onChange();
     } }, 'Xóa hồ sơ trên máy này'),
-    footNav(['Hôm nay', `#/ngay/${today}`], ['Lịch tháng', `#/thang/${today.slice(0, 7)}`]),
+    footNav('ho-so', today),
     h('footer', {}, h('p', { class: 'note' }, NOTE)),
   );
 }

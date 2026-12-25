@@ -102,7 +102,7 @@ export function dayScreen(date: string, cal: Calendar, today: string): HTMLEleme
     h('section', { class: 'directions', 'aria-label': 'Hướng xuất hành' },
       h('span', {}, h('span', { class: 'muted' }, 'Hỷ Thần '), h('b', {}, d.huong.hyThan)),
       h('span', {}, h('span', { class: 'muted' }, 'Tài Thần '), h('b', {}, d.huong.taiThan))),
-    footNav(['Hôm nay', dayHref(today)], ['Lịch tháng', monthHref(date.slice(0, 7), null)], ['Hồ sơ', '#/ho-so']),
+    footNav('ngay', today, date.slice(0, 7)),
     h('footer', { class: 'dock' }, weekStrip(date, cal), h('p', { class: 'note' }, NOTE)),
   );
 }

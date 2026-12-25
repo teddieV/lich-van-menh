@@ -1,3 +1,5 @@
+import { dayHref, monthHref, type Route } from '../route';
+
 type Child = Node | string | null | false | undefined;
 type Props = Record<string, string | number | boolean | null | undefined | ((e: Event) => void)>;
 
@@ -22,10 +24,19 @@ export function svg(tag: string, attrs: Record<string, string>, ...children: SVG
 }
 
 /** Nút tròn lùi/tiến; hết lịch thì hiện mờ, không bấm được. */
-export const arrow = (dir: 'prev' | 'next', label: string, href: string | null) =>
-  h(href ? 'a' : 'span', { class: 'arrow', 'data-nav': dir, 'data-key': dir, 'aria-label': label, href, role: href ? null : 'link', 'aria-disabled': href ? null : 'true' }, dir === 'prev' ? '‹' : '›');
+export const arrow = (dir: 'prev' | 'next', label: string, href: string | null, swipe = true) =>
+  h(href ? 'a' : 'span', { class: 'arrow', 'data-nav': swipe && dir, 'data-key': dir, 'aria-label': label, href, role: href ? null : 'link', 'aria-disabled': href ? null : 'true' }, dir === 'prev' ? '‹' : '›');
 
-export const footNav = (...links: [label: string, href: string][]) =>
-  h('nav', { class: 'foot-nav', 'aria-label': 'Các màn khác' }, ...links.map(([label, href]) => h('a', { href }, label)));
+/** Lối sang các màn khác; màn đang mở không hiện. */
+export function footNav(current: Route['screen'], today: string, month = today.slice(0, 7)): HTMLElement {
+  const links: [Route['screen'] | null, string, string][] = [
+    [null, 'Hôm nay', dayHref(today)],
+    ['thang', 'Lịch tháng', monthHref(month, null)],
+    ['nam', 'Cả năm', '#/nam'],
+    ['tong-quan', 'Tổng quan', '#/tong-quan'],
+    ['ho-so', 'Hồ sơ', '#/ho-so'],
+  ];
+  return h('nav', { class: 'foot-nav', 'aria-label': 'Các màn khác' }, ...links.filter(([s]) => s !== current).map(([, label, href]) => h('a', { href }, label)));
+}
 
 export const NOTE = 'Tính theo lịch can chi truyền thống · chỉ để tham khảo';

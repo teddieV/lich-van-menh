@@ -22,13 +22,13 @@ try {
     `# Tổng quan ${r.year}`, '',
     'Tính theo lịch truyền thống, chỉ để tham khảo. Bốn hệ cùng nói một điều chưa phải bằng chứng là điều đó đúng.', '',
     '## Bốn hệ và số liệu gốc', '',
-    ...r.systems.flatMap((s) => [`**${s.system}:** ${s.soLieu}. *${s.cachTinh}*`, '']),
+    ...r.systems.flatMap((s) => [`**${s.system}:** ${s.soLieu}. *${[s.cachTinh, s.luuY].filter(Boolean).join(' ')}*`, '']),
     '## Trọng tâm năm', '',
     ...r.focus.flatMap((f, i) => [`### ${i + 1}. ${f.title}`, '', `${f.loai === 'canh-bao' ? 'Tháng cần để ý' : 'Tháng nên đẩy mạnh'}: ${f.months.map(month).join(', ')}`, '', ...(f.days?.length ? [`Ngày đại cát: ${f.days.map(ngay).join('; ')}`, ''] : []), `${f.why} (${f.claimIds.join(', ')})`, '', ...f.actions.map((a) => `- ${a}`), '']),
     '## Điểm hội tụ', '',
     ...r.convergences.flatMap((c) => [`### ${c.title}`, '', `${c.systems.length} hệ, độ cụ thể ${String(c.do_cu_the).replace('.', ',')}/5${c.chungChung ? ' — **chung chung**' : ''}`, '', c.summary, '', ...c.claimIds.map(line), '']),
     '## Điểm mâu thuẫn', '',
-    ...r.conflicts.flatMap((c) => [`### ${c.title}`, '', ...c.sides.flatMap((s) => [`**${s.says}**`, '', ...s.claimIds.map(line), '']), c.note, '']),
+    ...r.conflicts.flatMap((c) => [`### ${c.title}`, '', ...c.sides.flatMap((s) => [`**${s.claimIds.length ? '' : 'Lịch ngày: '}${s.says}**`, '', ...s.claimIds.map(line), '']), c.note, '']),
     '## Chỉ một hệ nói', '', ...r.singletons.map(line), '',
   ].join('\n');
   fs.writeFileSync('data/year-2027.md', md);
