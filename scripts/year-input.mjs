@@ -41,23 +41,42 @@ const points = [...natal.planets, { name: 'Cung Mọc', longitude: natal.houses.
 const sky = dates.map((d) => astro.natalChart(d, '12:00', null).planets);
 const SLOW = [5, 6, 7, 8, 9];
 const ASPECTS = { 0: 'trùng tụ', 60: 'lục hợp', 90: 'vuông', 120: 'tam hợp', 180: 'đối' };
+/** Tìm đúng phút (giờ Việt Nam) mà điều kiện đổi giá trị, giữa trưa hôm trước và trưa ngày thứ i. */
+const momentOf = (i, planet, test) => {
+  const start = Date.parse(`${dates[i - 1]}T12:00:00Z`); // coi giờ Việt Nam như UTC để cộng trừ
+  const at = (minute) => {
+    const iso = new Date(start + minute * 60_000).toISOString();
+    return { text: `${iso.slice(0, 10)} ${iso.slice(11, 16)}`, value: test(astro.natalChart(iso.slice(0, 10), iso.slice(11, 16), null).planets[planet].longitude) };
+  };
+  const before = at(0).value;
+  let lo = 0;
+  let hi = 1440;
+  while (hi - lo > 1) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (at(mid).value === before) lo = mid;
+    else hi = mid;
+  }
+  return at(hi).text;
+};
 const signed = (x) => ((x + 540) % 360) - 180;
 const transits = [];
 for (const s of SLOW)
   for (const p of points)
     for (const a of [0, 60, 90, 120, 180, 240, 270, 300]) {
       const orb = sky.map((x) => signed(x[s].longitude - p.longitude - a + 720));
-      const exact = dates.filter((_, i) => i > 0 && Math.abs(orb[i]) < 5 && orb[i - 1] * orb[i] <= 0);
+      const side = (longitude) => signed(longitude - p.longitude - a + 720) >= 0;
+      const exact = dates.flatMap((_, i) => (i > 0 && Math.abs(orb[i]) < 5 && orb[i - 1] * orb[i] <= 0 ? [momentOf(i, s, side)] : []));
       if (!exact.length) continue;
       const near = dates.filter((_, i) => Math.abs(orb[i]) < 1);
       transits.push({ transit: sky[0][s].name, aspect: ASPECTS[a > 180 ? 360 - a : a], natal: p.name, exact, within1deg: [near[0], near.at(-1)] });
     }
 const moves = (key) => SLOW.map((s) => {
   const list = [];
-  sky.forEach((x, i) => { const v = key(x[s].longitude); if (list.at(-1)?.value !== v) list.push({ from: dates[i], value: v }); });
+  sky.forEach((x, i) => { const v = key(x[s].longitude); if (list.at(-1)?.value !== v) list.push({ from: i ? momentOf(i, s, key) : dates[i], value: v }); });
   return { planet: sky[0][s].name, list };
 });
 const banDoSaoInput = {
+  heNha: 'Placidus',
   natal: points.map((p) => `${p.name}: ${astro.formatLongitude(p.longitude)}${p.house ? `, nhà ${p.house}` : ''}`),
   cusps: natal.houses.cusps.map((c, i) => `Nhà ${i + 1}: ${astro.formatLongitude(c)}`),
   transitSigns: moves(astro.signOf),

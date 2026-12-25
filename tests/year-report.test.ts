@@ -12,7 +12,7 @@ const source = (over: Partial<YearSource> = {}): YearSource => ({
   ],
   convergences: [{ title: 't', summary: 's', claimIds: ['BT-1', 'TSH-1'] }],
   conflicts: [{ title: 'x', note: 'n', sides: [{ says: 'a', claimIds: ['BT-2'] }, { says: 'b', claimIds: ['TSH-2'] }] }],
-  focus: [{ title: 'f', why: 'w', claimIds: ['BT-1'], months: ['2027-02'], actions: ['làm'] }],
+  focus: [{ loai: 'day-manh', title: 'f', why: 'w', claimIds: ['BT-1'], months: ['2027-02'], actions: ['làm'] }],
   ...over,
 });
 
@@ -41,6 +41,8 @@ describe('từ chối dữ liệu ghép sai', () => {
     ['mã claim trùng', source({ systems: [{ system: 'Bát Tự', claims: [claim('BT-1'), claim('BT-1')] }] }), /trùng/],
     ['quá 12 claim', source({ systems: [{ system: 'Bát Tự', claims: Array.from({ length: 13 }, (_, i) => claim(`BT-${i}`)) }] }), /12/],
     ['thiếu basis', source({ systems: [{ system: 'Bát Tự', claims: [claim('BT-1', { basis: ' ' })] }] }), /basis/],
+    ['trọng tâm thiếu loại', source({ focus: [{ title: 'f', why: 'w', claimIds: [], months: [], actions: [] } as never] }), /loại/],
+    ['trọng tâm cảnh báo mà gợi ý ngày đại cát', source({ focus: [{ loai: 'canh-bao', title: 'f', why: 'w', claimIds: [], months: [], actions: [], days: [{ date: '2027-10-30', viec: [] }] }] }), /cảnh báo/],
   ])('%s', (_name, src, message) => {
     expect(() => buildReport(src)).toThrow(message);
   });
@@ -52,7 +54,7 @@ describe('ngày cụ thể trong trọng tâm', () => {
     { date: '2027-08-03', daiCat: false, viecHop: [] },
   ];
   const withDays = (days: { date: string; viec: string[] }[]) =>
-    buildReport(source({ focus: [{ title: 'f', why: 'w', claimIds: [], months: [], actions: [], days }] })).focus;
+    buildReport(source({ focus: [{ loai: 'day-manh', title: 'f', why: 'w', claimIds: [], months: [], actions: [], days }] })).focus;
 
   test('ngày đại cát hợp đúng việc thì nhận', () => {
     expect(() => checkFocusDays(withDays([{ date: '2027-07-02', viec: ['xin-viec'] }]), lich)).not.toThrow();

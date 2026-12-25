@@ -12,9 +12,19 @@ export interface Claim {
   /** 1 (ai cũng đúng) .. 5 (rất cụ thể). */
   specificity: number;
 }
-export interface SystemClaims { system: string; claims: Claim[] }
+export interface SystemClaims {
+  system: string;
+  /** Một dòng số liệu gốc đã tính, không phải lời bình. */
+  soLieu?: string;
+  /** Quy ước tính của hệ, ví dụ hệ chia nhà. */
+  cachTinh?: string;
+  claims: Claim[];
+}
 export interface Conflict { title: string; note: string; sides: { says: string; claimIds: string[] }[] }
+/** Đẩy mạnh: tháng nên dồn sức. Cảnh báo: tháng cần để ý, không gợi ý ngày đẹp. */
+export type FocusKind = 'day-manh' | 'canh-bao';
 export interface Focus {
+  loai: FocusKind;
   title: string;
   why: string;
   claimIds: string[];
@@ -98,6 +108,11 @@ export function buildReport(source: YearSource): YearReport {
       chungChung: scores.every((s) => s <= 2),
     };
   });
+
+  for (const f of source.focus) {
+    if (f.loai !== 'day-manh' && f.loai !== 'canh-bao') throw new Error(`Trọng tâm "${f.title}" chưa ghi loại`);
+    if (f.loai === 'canh-bao' && f.days?.length) throw new Error(`Trọng tâm cảnh báo "${f.title}" không được gợi ý ngày đại cát`);
+  }
 
   const conflictIds = source.conflicts.flatMap((c) => c.sides.flatMap((s) => s.claimIds));
   [...conflictIds, ...source.focus.flatMap((f) => f.claimIds)].forEach(find);
