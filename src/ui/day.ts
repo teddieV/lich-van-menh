@@ -1,13 +1,13 @@
 import type { Calendar } from '../calendar';
-import { advice, starInfo, VIEC_NAME, viecList } from '../core/advice';
+import { advice, starInfo, starNote, VIEC_NAME, viecList } from '../core/advice';
 import { bacNgay, type Bac, type DayInfo } from '../core/day';
 import { dayOf, dayReason, lunarDayName, lunarYearName, monthOf, monthPillar, weekday } from '../core/format';
 import { moon } from '../core/moon';
-import { dayHref, monthHref, shiftDate, weekOf } from '../route';
-import { arrow, footNav, h, NOTE, svg } from './dom';
+import { dayHref, HOME, type Lac, monthHref, notice, shiftDate, weekOf } from '../route';
+import { arrow, ending, h, svg } from './dom';
 
 const NHAN: Record<Bac, string | null> = {
-  'dai-cat': 'ĐẠI CÁT', tot: 'NGÀY TỐT', 'xung-nang': 'NÊN TRÁNH', xung: 'NÊN TRÁNH', thuong: null,
+  'dai-cat': 'ĐẠI CÁT', tot: 'NGÀY LÀNH', 'xung-nang': 'NÊN TRÁNH', xung: 'NÊN TRÁNH', thuong: null,
 };
 
 function moonSvg(lunarDay: number): SVGElement {
@@ -20,7 +20,7 @@ function moonSvg(lunarDay: number): SVGElement {
   );
 }
 
-/** Dòng Trực: ngày tốt mà không hợp việc nào thì nói rõ vì sao chưa phải đại cát. */
+/** Dòng Trực: ngày lành mà không hợp việc nào thì nói rõ vì sao chưa phải đại cát. */
 function trucText(d: DayInfo): string {
   if (d.viecHop.length) return `hợp ${viecList(d.viecHop).toLowerCase()}`;
   return d.kind === 'CAT' ? 'không hợp việc lớn, nên chưa phải đại cát' : '';
@@ -40,7 +40,7 @@ function weekStrip(date: string, cal: Calendar): HTMLElement {
   );
 }
 
-export function dayScreen(date: string, cal: Calendar, today: string): HTMLElement {
+export function dayScreen(date: string, cal: Calendar, today: string, lac?: Lac): HTMLElement {
   const d = cal.byDate.get(date)!;
   const bac = bacNgay(d);
   const xung = d.kind === 'HUNG';
@@ -48,6 +48,7 @@ export function dayScreen(date: string, cal: Calendar, today: string): HTMLEleme
   const { nen, tranh } = advice(d);
   const nhac = cal.reminders.get(date)!;
   const truc = trucText(d);
+  const ghiChu = starNote(d);
   const prev = shiftDate(date, -1);
   const next = shiftDate(date, 1);
 
@@ -63,10 +64,12 @@ export function dayScreen(date: string, cal: Calendar, today: string): HTMLEleme
         h('span', { class: 'bar-day' }, weekday(date))),
       arrow('next', 'Ngày sau', next && dayHref(next)),
     ),
+    weekStrip(date, cal),
+    lac && h('p', { class: 'notice', role: 'status' }, notice(lac, today)),
     h(
       'article',
       { class: 'sheet' },
-      d.kind !== 'THUONG' && h('span', { class: 'seal', lang: 'zh', 'aria-hidden': 'true' }, xung ? '忌' : '吉'),
+      (xung || d.daiCat) && h('span', { class: 'seal', lang: 'zh', 'aria-hidden': 'true' }, xung ? '忌' : '吉'),
       h('div', { class: 'sheet-top' },
         NHAN[bac] && h('span', { class: 'tag' }, NHAN[bac]),
         h('span', { class: 'reason' }, dayReason(d, cal.tuoi) ?? (cal.tuoi ? 'Ngày thường' : h('a', { href: '#/ho-so' }, 'Nạp hồ sơ để biết ngày hợp hay xung tuổi')))),
@@ -78,20 +81,21 @@ export function dayScreen(date: string, cal: Calendar, today: string): HTMLEleme
           h('div', { class: 'small' }, `Ngày ${d.canChi} · tháng ${monthPillar(d.lunar)} · năm ${lunarYearName(d.lunar)}`))),
       d.daiCat && h('div', { class: 'fit' }, h('span', { class: 'small' }, 'Hợp'), ...d.viecHop.map((v) => h('span', { class: 'fit-chip' }, VIEC_NAME[v]))),
     ),
+    xung && h('p', { class: 'warn' }, 'Giữ mồm giữ miệng, hạn chế quyết định lớn.'),
+    h('dl', { class: 'advice' },
+      h('dt', { class: 'nen' }, 'Nên'), h('dd', {}, nen.join('. ')),
+      h('dt', { class: 'tranh' }, 'Tránh'), h('dd', {}, tranh.join('. '))),
     h('section', { class: 'ink-block reminder' },
-      h('h2', {}, 'Lời nhắc hôm nay'),
+      h('h2', {}, date === today ? 'Lời nhắc hôm nay' : `Lời nhắc ngày ${dayOf(date)}/${monthOf(date)}`),
       h('p', { class: 'quote' }, nhac.text),
       h('p', { class: 'quote-source' }, h('b', {}, nhac.author), h('br'), nhac.work)),
-    xung && h('p', { class: 'warn' }, 'Giữ mồm giữ miệng, hạn chế quyết định lớn.'),
     h('section', { class: 'star' },
       h('span', { class: 'star-ring', lang: 'zh', 'aria-hidden': 'true' }, sao.han),
       h('div', {},
         h('h2', {}, `Sao ${d.star} `, h('span', { class: 'star-kind' }, `· ${d.hoangDao ? 'hoàng đạo' : 'hắc đạo'}`)),
         h('p', {}, sao.yNghia),
+        ghiChu && h('p', { class: 'star-note' }, ghiChu),
         h('p', {}, h('b', {}, `Trực ${d.truc}`), truc && `: ${truc}`))),
-    h('dl', { class: 'advice' },
-      h('dt', { class: 'nen' }, 'Nên'), h('dd', {}, nen.join('. ')),
-      h('dt', { class: 'tranh' }, 'Tránh'), h('dd', {}, tranh.join('. '))),
     h('section', { class: 'hours' },
       h('h2', { class: 'section-title' }, 'Giờ hoàng đạo'),
       h('ul', {}, ...d.gioHoangDao.map((g) => {
@@ -101,7 +105,7 @@ export function dayScreen(date: string, cal: Calendar, today: string): HTMLEleme
     h('section', { class: 'directions', 'aria-label': 'Hướng xuất hành' },
       h('span', {}, h('span', { class: 'muted' }, 'Hỷ Thần '), h('b', {}, d.huong.hyThan)),
       h('span', {}, h('span', { class: 'muted' }, 'Tài Thần '), h('b', {}, d.huong.taiThan))),
-    footNav('ngay', today, date.slice(0, 7)),
-    h('footer', { class: 'dock' }, weekStrip(date, cal), h('p', { class: 'note' }, NOTE)),
+    date !== today && !lac && h('p', { class: 'step-back' }, h('a', { href: HOME }, 'Về hôm nay')),
+    ...ending(date === today ? 'ngay' : null, today, date.slice(0, 7)),
   );
 }

@@ -68,20 +68,25 @@ Google Fonts, đều có bộ chữ tiếng Việt:
 ## Thành phần (theo thứ tự từ trên xuống ở màn chi tiết ngày)
 
 1. **Thanh điều hướng**: nút ‹ › tròn viền `line-strong`, giữa là "THÁNG 1 · 2027" (nhãn) và thứ (Noto Serif 15px). Vuốt trái/phải cũng đổi ngày.
-2. **Tờ lịch**: nhãn loại ngày (chip màu + lý do: "Ngọ lục hợp tuổi Mùi") · con dấu son xoay −5° góc trên phải · số ngày to ở giữa · kẻ ngang `ink` · hàng dưới: **mặt trăng SVG vẽ đúng pha theo ngày âm** + ngày âm + can chi ngày/tháng/năm.
-3. **Lời nhắc hôm nay**: khối nền `ink`, chữ `paper`, nhãn `gold`, câu ở giữa, dưới là tác giả và tác phẩm (danh ngôn thế giới). Lấy từ `data/loi-nhac.json`.
-4. **Sao trực nhật**: vòng tròn viền màu loại ngày chứa chữ Hán tên sao, tên sao + "hoàng đạo/hắc đạo", một dòng ý nghĩa.
-5. **Nên / Tránh**: lưới 2 cột (nhãn 56px | nội dung), kẻ đứt trên dưới.
-6. **Giờ hoàng đạo**: lưới 3 cột, chi in đậm Noto Serif + khung giờ.
-7. **Hướng xuất hành**: Hỷ Thần trái, Tài Thần phải.
-8. **Dải tuần** (dính đáy màn hình): 7 ô T2–CN; số đỏ/xanh theo loại ngày; ô đang xem tô nền màu loại ngày.
-9. **Chân trang**: "Tính theo lịch can chi truyền thống · chỉ để tham khảo".
+2. **Dải tuần**: 7 ô T2–CN; số đỏ/xanh theo loại ngày; ô đang xem tô nền màu loại ngày.
+3. **Lời báo** (nền `#F6E7C4`, viền `#C79A3B`): chỉ hiện khi hôm nay nằm ngoài lịch hoặc địa chỉ sai.
+4. **Tờ lịch**: nhãn loại ngày (chip màu + lý do: "Ngọ lục hợp tuổi Mùi") · con dấu son xoay −5° góc trên phải, chỉ có ở ngày đại cát và ngày xung · số ngày 112px ở giữa · kẻ ngang `ink` · hàng dưới: **mặt trăng SVG vẽ đúng pha theo ngày âm** + ngày âm + can chi ngày/tháng/năm.
+5. **Nên / Tránh**: lưới 2 cột (nhãn 56px | nội dung), kẻ đứt trên dưới. Phải nằm trọn trong màn hình đầu ở khổ 360×720.
+6. **Lời nhắc**: khối nền `ink`, chữ `paper`, nhãn `gold`, câu ở giữa, dưới là tác giả và tác phẩm (danh ngôn thế giới). Nhãn ghi "hôm nay" chỉ khi đúng là hôm nay, còn lại ghi "Lời nhắc ngày 7/7". Lấy từ `data/loi-nhac.json`.
+7. **Sao trực nhật**: vòng tròn viền màu loại ngày chứa chữ Hán tên sao, tên sao + "hoàng đạo/hắc đạo", một dòng ý nghĩa. Sao khen việc mà ngày không hợp thì thêm một dòng nói theo bên nào.
+8. **Giờ hoàng đạo**: lưới 3 cột, chi in đậm Noto Serif + khung giờ.
+9. **Hướng xuất hành**: Hỷ Thần trái, Tài Thần phải.
+10. **Chân trang**: "Tính theo lịch can chi truyền thống · chỉ để tham khảo".
+
+**Thanh chuyển màn** dính đáy ở mọi màn: 5 mục chữ (Hôm nay, Tháng, Cả năm, Tổng quan, Hồ sơ), cao 52px, mục đang mở có vạch `ink` 3px phía trên. Không dùng icon.
+
+Chữ nhỏ nhất 12px (riêng thứ trong ô ngày của thẻ danh sách 11px). Vùng bấm tối thiểu 44px.
 
 Mặt trăng: pha = 2π·(ngày âm − 1)/29.5. Nửa đầu tháng âm sáng bên phải, nửa sau sáng bên trái. Vẽ bằng hai cung (đường tròn ngoài + elip có bán trục ngang = r·|cos(pha)|). Có `role="img"` và `aria-label` ("Trăng hạ huyền, ngày 26 âm lịch").
 
 ## Các màn chặng 2 (đã vẽ trên canvas, chi tiết trong CHANG-2.md)
 
-4 bậc ngày trên lịch: **Đại cát** tô kín `great` · **Tốt** viền 2px `good` · **Xung nặng** tô kín `bad` · **Xung tuổi** viền 2px `bad`. Ngày thường không tô.
+4 bậc ngày trên lịch: **Đại cát** tô kín `great` · **Lành** (hợp tuổi nhưng không hợp việc lớn nào) viền 2px `good` · **Xung nặng** tô kín `bad` · **Xung tuổi** viền 2px `bad`. Ngày thường không tô.
 
 ## Ghi chú cũ (đã thay bằng canvas)
 

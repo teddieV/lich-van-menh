@@ -1,4 +1,4 @@
-import { dayHref, monthHref, type Route } from '../route';
+import { clampDate, HOME, monthHref, type Route } from '../route';
 
 type Child = Node | string | null | false | undefined;
 type Props = Record<string, string | number | boolean | null | undefined | ((e: Event) => void)>;
@@ -27,16 +27,21 @@ export function svg(tag: string, attrs: Record<string, string>, ...children: SVG
 export const arrow = (dir: 'prev' | 'next', label: string, href: string | null, swipe = true) =>
   h(href ? 'a' : 'span', { class: 'arrow', 'data-nav': swipe && dir, 'data-key': dir, 'aria-label': label, href, role: href ? null : 'link', 'aria-disabled': href ? null : 'true' }, dir === 'prev' ? '‹' : '›');
 
-/** Lối sang các màn khác; màn đang mở không hiện. */
-export function footNav(current: Route['screen'], today: string, month = today.slice(0, 7)): HTMLElement {
-  const links: [Route['screen'] | null, string, string][] = [
-    [null, 'Hôm nay', dayHref(today)],
-    ['thang', 'Lịch tháng', monthHref(month, null)],
+export const NOTE = 'Tính theo lịch can chi truyền thống · chỉ để tham khảo';
+
+type Tab = Exclude<Route['screen'], 'xuat'>;
+
+/** Cuối mọi màn: dòng ghi chú rồi thanh chuyển màn dính đáy. `current` là null khi màn không thuộc mục nào. */
+export function ending(current: Tab | null, today: string, month = clampDate(today).slice(0, 7), note = NOTE): HTMLElement[] {
+  const tabs: [Tab, string, string][] = [
+    ['ngay', 'Hôm nay', HOME],
+    ['thang', 'Tháng', monthHref(month, null)],
     ['nam', 'Cả năm', '#/nam'],
     ['tong-quan', 'Tổng quan', '#/tong-quan'],
     ['ho-so', 'Hồ sơ', '#/ho-so'],
   ];
-  return h('nav', { class: 'foot-nav', 'aria-label': 'Các màn khác' }, ...links.filter(([s]) => s !== current).map(([, label, href]) => h('a', { href }, label)));
+  return [
+    h('footer', {}, h('p', { class: 'note' }, note)),
+    h('nav', { class: 'tabs', 'aria-label': 'Các màn' }, ...tabs.map(([s, label, href]) => h('a', { href, 'aria-current': s === current ? 'page' : null }, label))),
+  ];
 }
-
-export const NOTE = 'Tính theo lịch can chi truyền thống · chỉ để tham khảo';

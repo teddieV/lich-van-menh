@@ -5,7 +5,7 @@ import { lifePath } from '../core/numerology';
 import { isRealDate, parseProfileFile, tuoiOf, type Birth, type ProfileFile } from '../core/profile';
 import { PLACES } from '../places';
 import { clearProfile, saveProfile } from '../store';
-import { footNav, h, NOTE } from './dom';
+import { ending, h } from './dom';
 
 function facts(birth: Birth): [string, string][] {
   const rows: [string, string][] = [['Tuổi', canChiName(tuoiOf(birth.solar))], ['Số chủ đạo', String(lifePath(birth.solar))]];
@@ -83,13 +83,13 @@ export function profileScreen(current: ProfileFile | null, onChange: () => void,
       h('h2', { class: 'section-title' }, 'Nạp từ file'),
       h('p', { class: 'small' }, 'Chọn file ho-so-app.json. File này có sẵn cả phần Tổng quan năm.'),
       h('label', { class: 'pick' }, 'Chọn file', file)),
-    h('section', {}, h('h2', { class: 'section-title' }, birth ? 'Sửa bằng tay' : 'Hoặc nhập tay'), form),
+    h('section', {}, h('h2', { class: 'section-title' }, birth ? 'Sửa bằng tay' : 'Hoặc nhập tay'),
+      h('p', { class: 'small' }, 'Nhập tay thì lịch vẫn tô đúng ngày theo tuổi. Riêng Tổng quan năm chỉ có trong file, app không tự viết được.'), form),
     current && h('button', { type: 'button', class: 'danger', onclick: () => {
       if (!confirm('Xóa hồ sơ khỏi trình duyệt này? Muốn dùng lại thì phải nạp file hoặc nhập lại.')) return;
       clearProfile();
       onChange();
     } }, 'Xóa hồ sơ trên máy này'),
-    footNav('ho-so', today),
-    h('footer', {}, h('p', { class: 'note' }, NOTE)),
+    ...ending('ho-so', today),
   );
 }

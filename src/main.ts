@@ -2,7 +2,7 @@ import './fonts.css';
 import './style.css';
 import { buildCalendar } from './calendar';
 import { tuoiOf } from './core/profile';
-import { clampDate, parseRoute } from './route';
+import { parseRoute } from './route';
 import { loadProfile } from './store';
 import { dayScreen } from './ui/day';
 import { exportScreen } from './ui/export';
@@ -16,10 +16,12 @@ const calendarOf = () => buildCalendar(profile ? tuoiOf(profile.profile.birth.so
 let calendar = calendarOf();
 let lastPath = '';
 
-/** Hôm nay theo giờ Việt Nam, kéo về trong khoảng của lịch. */
-const today = () => clampDate(new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10));
+/** Hôm nay theo giờ Việt Nam; có thể nằm ngoài lịch. */
+const today = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
+let shownOn = '';
 
 function render(): void {
+  shownOn = today();
   const route = parseRoute(location.hash, today());
   const key = (document.activeElement as HTMLElement | null)?.dataset.key;
   const screen =
@@ -28,7 +30,7 @@ function render(): void {
     : route.screen === 'tong-quan' ? overviewScreen(profile?.yearReport ?? null, today())
     : route.screen === 'xuat' ? exportScreen(route.loai, calendar, today())
     : route.screen === 'ho-so' ? profileScreen(profile, profileChanged, today())
-    : dayScreen(route.date, calendar, today());
+    : dayScreen(route.date, calendar, today(), route.lac);
   document.body.replaceChildren(screen);
   // Dựng lại màn thì mất tiêu điểm bàn phím: trả về đúng nút vừa bấm.
   if (key) screen.querySelector<HTMLElement>(`[data-key="${key}"]`)?.focus({ preventScroll: true });
@@ -62,5 +64,9 @@ addEventListener('touchend', (e) => {
 }, { passive: true });
 
 addEventListener('hashchange', render);
+// App để nền qua nửa đêm rồi mở lại: vẽ lại để "hôm nay" đúng ngày mới.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && today() !== shownOn && !location.hash.startsWith('#/ho-so')) render();
+});
 render();
 if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register('./sw.js').catch(console.error);

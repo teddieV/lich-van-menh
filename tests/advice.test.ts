@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import oracle from '../data/days.json';
-import { advice, loiDan, starInfo } from '../src/core/advice';
+import { advice, loiDan, starInfo, starNote } from '../src/core/advice';
 import type { DayInfo } from '../src/core/day';
 
 const days = oracle as DayInfo[];
@@ -44,6 +44,29 @@ describe('việc nên và tránh', () => {
   test('ngày Tam Nương không khuyên khởi sự', () => {
     const d = days.find((x) => x.tamNuong && x.hoangDao && x.kind === 'THUONG')!;
     expect(advice(d).tranh).toContain('Khởi hành xa và khởi sự (kiêng Tam Nương)');
+  });
+});
+
+describe('sao và phần Tránh không nói ngược nhau', () => {
+  test('sao hợp giấy tờ mà Trực không hợp ký kết thì nói rõ theo bên nào', () => {
+    expect(starNote(day('2027-04-14'))).toBe('Riêng ký kết thì Trực Nguy không hợp, nên theo phần Tránh.');
+  });
+  test('sao tốt nhưng ngày xung tuổi', () => {
+    expect(starNote(day('2027-02-15'))).toBe('Sao tốt nhưng ngày xung tuổi, nên theo phần Tránh.');
+  });
+  test('sao và Trực cùng hướng, hoặc sao hắc đạo, thì không cần ghi thêm', () => {
+    expect(starNote(day('2027-07-07'))).toBeNull(); // Minh Đường, hợp xin việc
+    for (const d of days) if (!d.hoangDao) expect(starNote(d), d.date).toBeNull();
+  });
+  test('mọi ngày sao khen một việc mà lịch không hợp việc đó đều có ghi chú', () => {
+    for (const d of days) {
+      const thuan = starInfo(d.star).thuan;
+      if (d.hoangDao && (d.kind === 'HUNG' || (thuan && !d.viecHop.includes(thuan)))) expect(starNote(d), d.date).toBeTruthy();
+    }
+  });
+  test('ngày kiêng thì ghi lý do là kiêng, không đổ cho Trực', () => {
+    const d = days.find((x) => x.tamNuong && x.kind === 'THUONG' && x.star === 'Thanh Long')!;
+    expect(starNote(d)).toBe('Riêng mở hàng thì ngày kiêng Tam Nương, nên chọn ngày khác.');
   });
 });
 

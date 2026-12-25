@@ -3,7 +3,7 @@ import { VIEC_ALL, VIEC_NAME } from '../core/advice';
 import { canChiName } from '../core/day';
 import { buildIcs, pickDays, type ExportKind } from '../core/ics';
 import { exportHref } from '../route';
-import { footNav, h, NOTE } from './dom';
+import { ending, h } from './dom';
 
 const KINDS: [ExportKind, string][] = [
   ['dai-cat', 'Ngày đại cát'],
@@ -48,7 +48,6 @@ export function exportScreen(kind: ExportKind, cal: Calendar, today: string): HT
         h('li', {}, 'Bấm bánh răng, chọn Cài đặt, rồi Nhập và xuất. Chọn file .ics, chọn đúng lịch vừa tạo, bấm Nhập.'),
         h('li', {}, 'Với ngày xung: mở cài đặt của lịch đó, ở phần thông báo sự kiện cả ngày, thêm thông báo 1 ngày trước lúc 20:00. Google có thể bỏ qua giờ nhắc ghi sẵn trong file.'),
         h('li', {}, 'Trên điện thoại, mở app Google Calendar và bật lịch vừa tạo.'))),
-    footNav('xuat', today),
-    h('footer', {}, h('p', { class: 'note' }, NOTE)),
+    ...ending(null, today),
   );
 }

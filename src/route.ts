@@ -6,8 +6,11 @@ export const FIRST = '2027-01-01';
 export const LAST = '2028-01-25';
 const VIEC: string[] = ['mo-hang', 'xin-viec', 'ky-ket', 'di-xa'] satisfies Viec[];
 
+/** Vì sao không mở được đúng chỗ người dùng muốn: lịch chưa tới, đã hết, hoặc địa chỉ sai. */
+export type Lac = 'chua-toi' | 'da-het' | 'sai';
+
 export type Route =
-  | { screen: 'ngay'; date: string }
+  | { screen: 'ngay'; date: string; lac?: Lac }
   | { screen: 'thang'; month: string; viec: Viec | null }
   | { screen: 'nam' }
   | { screen: 'tong-quan' }
@@ -30,7 +33,16 @@ export function parseRoute(hash: string, today: string): Route {
     const viec = new URLSearchParams(query).get('viec') ?? '';
     return { screen, month: arg, viec: VIEC.includes(viec) ? (viec as Viec) : null };
   }
-  return { screen: 'ngay', date: clampDate(today) };
+  const home = { screen: 'ngay', date: clampDate(today) } as const;
+  if (screen) return { ...home, lac: 'sai' };
+  if (inRange(today)) return home;
+  return { ...home, lac: today < FIRST ? 'chua-toi' : 'da-het' };
+}
+
+export function notice(lac: Lac, today: string): string {
+  if (lac === 'sai') return 'Không có trang này. Lịch chỉ gồm 1/1/2027 – 25/1/2028.';
+  if (lac === 'da-het') return 'Lịch đã hết từ 25/1/2028. Đây là ngày cuối cùng.';
+  return `Lịch bắt đầu từ 1/1/2027, còn ${(Date.parse(FIRST) - Date.parse(today)) / 864e5} ngày nữa. Đây là ngày đầu tiên.`;
 }
 
 const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
@@ -54,6 +66,8 @@ export function weekOf(date: string): string[] {
   return Array.from({ length: 7 }, (_, i) => addDays(monday, i));
 }
 
+/** Mở app: hôm nay, hoặc ngày gần nhất kèm lời báo nếu hôm nay nằm ngoài lịch. */
+export const HOME = '#/';
 export const dayHref = (date: string) => `#/ngay/${date}`;
 export const exportHref = (loai: ExportKind) => `#/xuat?loai=${loai}`;
 export const monthHref = (month: string, viec: Viec | null) => `#/thang/${month}${viec ? `?viec=${viec}` : ''}`;

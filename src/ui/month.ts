@@ -4,9 +4,9 @@ import { bacNgay, type Bac, type DayInfo, type Viec } from '../core/day';
 import { dayOf, lunarSpan, monthOf, weekday } from '../core/format';
 import { matchDays } from '../core/overview';
 import { dayHref, exportHref, monthHref, shiftMonth } from '../route';
-import { arrow, footNav, h, NOTE } from './dom';
+import { arrow, ending, h } from './dom';
 
-const TEN_BAC: Record<Bac, string | null> = { 'dai-cat': 'đại cát', tot: 'tốt', 'xung-nang': 'xung nặng', xung: 'xung tuổi', thuong: null };
+const TEN_BAC: Record<Bac, string | null> = { 'dai-cat': 'đại cát', tot: 'ngày lành', 'xung-nang': 'xung nặng', xung: 'xung tuổi', thuong: null };
 const lunarShort = (d: DayInfo) => `${d.lunar.day}/${d.lunar.month}`;
 
 function cell(d: DayInfo, viec: Viec | null, today: string): HTMLElement {
@@ -59,7 +59,7 @@ export function monthScreen(month: string, viec: Viec | null, cal: Calendar, tod
   const xung = days.filter((d) => d.kind === 'HUNG');
   const prev = shiftMonth(month, -1);
   const next = shiftMonth(month, 1);
-  const legend: [Bac, string][] = [['dai-cat', 'Đại cát'], ['tot', 'Tốt'], ['xung-nang', 'Xung nặng'], ['xung', 'Xung tuổi']];
+  const legend: [Bac, string][] = [['dai-cat', 'Đại cát'], ['tot', 'Lành'], ['xung-nang', 'Xung nặng'], ['xung', 'Xung tuổi']];
 
   return h(
     'main',
@@ -82,7 +82,7 @@ export function monthScreen(month: string, viec: Viec | null, cal: Calendar, tod
       h('span', {}, '· số nhỏ là ngày âm')),
     cal.tuoi
       ? null
-      : h('p', { class: 'warn' }, 'Chưa có hồ sơ nên lịch chưa tô ngày tốt, xấu. ', h('a', { href: '#/ho-so' }, 'Nạp hồ sơ')),
+      : h('p', { class: 'warn' }, 'Chưa có hồ sơ nên lịch chưa tô được ngày đại cát, ngày xung. ', h('a', { href: '#/ho-so' }, 'Nạp hồ sơ')),
     (cal.tuoi || viec) && goodList(month, days, viec, cal),
     xung.length > 0 && h('section', { class: 'ink-block clash' },
       h('h2', {}, 'Ngày xung · giữ mồm giữ miệng'),
@@ -90,7 +90,6 @@ export function monthScreen(month: string, viec: Viec | null, cal: Calendar, tod
         h('span', {}, `${d.canChi} · `, d.level === 'nặng' ? h('b', {}, 'xung nặng') : 'xung tuổi', ` · Trực ${d.truc}`, h('br'), loiDan(d))))),
     h('a', { class: 'pick', href: exportHref(viec ?? 'dai-cat') }, viec ? `Xuất ngày hợp ${VIEC_NAME[viec].toLowerCase()} sang lịch` : 'Xuất sang lịch điện thoại'),
     prev && h('p', { class: 'step-back' }, h('a', { href: monthHref(prev, viec), 'data-nav': 'prev' }, `Tháng ${monthOf(`${prev}-01`)} trước đó`)),
-    footNav('thang', today),
-    h('footer', {}, h('p', { class: 'note' }, NOTE)),
+    ...ending('thang', today, month),
   );
 }
