@@ -131,6 +131,11 @@ main { min-height: 100dvh; display: flex; flex-direction: column; gap: 16px; pad
 .kieng summary b { color: var(--bad-deep); white-space: nowrap; }
 .kieng summary::after { content: ''; flex: none; width: 8px; height: 8px; margin: 4px 4px 0 0; border: solid var(--ink-3); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
 .kieng [open] summary::after { margin-top: 8px; transform: rotate(-135deg); }
+.kieng-khong { margin-top: 2px; font-size: 15px; }
+.kieng .kieng-nhe { margin-top: 2px; }
+.kieng .kieng-nhe summary { padding: 6px 0; color: var(--ink-3); }
+.kieng .kieng-nhe summary b { margin: 0; color: inherit; }
+.kieng-chung { padding-top: 2px; font-size: 13px; color: var(--ink-3); }
 .kieng details p { padding-bottom: 12px; color: var(--ink-2); }
 .reminder { padding: 18px 0 22px; text-align: center; }
 .quote { margin-top: 8px; font: italic 600 20px/1.5 var(--serif); text-wrap: balance; }

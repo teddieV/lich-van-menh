@@ -56,10 +56,12 @@ function weekStrip(date: string, cal: Calendar): HTMLElement {
   );
 }
 
-/** Tối đa 3 điều kiêng; bấm vào lý do thì mở đoạn giải thích. */
+/** Kiêng chính đánh số, lưu ý nhẹ và kiêng chung chữ nhỏ bên dưới; bấm vào lý do thì mở đoạn giải thích. */
 function kiengSection(date: string, cal: Calendar, today: string): HTMLElement | null {
-  if (!cal.tuoi) return null; // chưa có hồ sơ: tờ lịch đã có lời mời nạp
-  const list = cal.kieng.get(date)!;
+  const { chinh: list, nhe, chung } = cal.kieng.get(date)!;
+  const dongChung = chung ? h('p', { class: 'kieng-chung' }, chung) : null;
+  // Chưa có hồ sơ: tờ lịch đã có lời mời nạp, ở đây chỉ còn phần ai cũng như nhau.
+  if (!cal.tuoi) return dongChung && h('section', { class: 'kieng' }, dongChung);
   const { laSo, gioSinh } = cal.thieu;
   const thieu = [laSo && 'lá số Tử Vi', gioSinh && 'giờ sinh'].filter(Boolean).join(' và ');
   return h('section', { class: 'kieng' },
@@ -72,7 +74,11 @@ function kiengSection(date: string, cal: Calendar, today: string): HTMLElement |
             ...k.nguon.map((n) => h('details', {},
               h('summary', {}, h('span', {}, `${n.lyDo} `, h('b', {}, n.nhan))),
               h('p', {}, n.giaiThich)))))))
-      : !thieu && h('p', {}, date === today ? 'Hôm nay không có điều kiêng riêng.' : 'Ngày này không có điều kiêng riêng.'),
+      : !thieu && h('p', { class: 'kieng-khong' }, date === today ? 'Hôm nay không có điều kiêng lớn.' : 'Ngày này không có điều kiêng lớn.'),
+    nhe && h('details', { class: 'kieng-nhe' },
+      h('summary', {}, h('span', {}, h('b', {}, 'Lưu ý nhẹ · Tử Vi: '), nhe.cau)),
+      h('p', {}, nhe.nguon[0]!.giaiThich)),
+    dongChung,
     thieu && h('p', { class: 'small' }, `Hồ sơ chưa có ${thieu} nên danh sách này chưa đủ. `, h('a', { href: '#/ho-so' }, 'Mở Hồ sơ')));
 }
 

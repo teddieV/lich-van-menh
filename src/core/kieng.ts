@@ -1,4 +1,4 @@
-import { HOA_KY, LUAT, type Ngay, type Nhan } from '../rules/kieng';
+import { HOA_KY, LUAT, type Luat, type Ngay, type Nhan } from '../rules/kieng';
 import type { BatTu } from './battu';
 import { thapThan } from './battu-year';
 import { CAN, CHI, type DayInfo } from './day';
@@ -21,6 +21,15 @@ export interface Kieng {
   nguon: Nguon[];
 }
 
+export interface KiengNgay {
+  /** Kiêng chính, tối đa 3 điều. */
+  chinh: Kieng[];
+  /** Hóa Kỵ đứng một mình ở cung không phải Mệnh. */
+  nhe: Kieng | null;
+  /** Tam Nương, Nguyệt Kỵ: ai cũng như nhau, không theo lá số. */
+  chung: string | null;
+}
+
 const TOI_DA = 3;
 
 function ngayOf(d: DayInfo, { laSo, batTu }: Menh): Ngay {
@@ -41,18 +50,42 @@ function ngayOf(d: DayInfo, { laSo, batTu }: Menh): Ngay {
   };
 }
 
-/** Tối đa 3 điều kiêng của ngày, xếp theo độ ưu tiên, trùng ý thì gộp. */
-export function kiengOf(d: DayInfo, menh: Menh): Kieng[] {
+/** Điều kiêng của một ngày. `chon` cho biết dùng cách nói thứ mấy của luật; mặc định là câu đầu. */
+export function kiengOf(d: DayInfo, menh: Menh, chon: (id: string) => number = () => 0): KiengNgay {
   const n = ngayOf(d, menh);
+  const khop = LUAT.filter((l) => l.khi(n)).sort((a, b) => a.uuTien - b.uuTien);
+  const viet = (l: Luat): Kieng => ({
+    cau: l.cau[chon(l.id) % l.cau.length]!,
+    nguon: [{ id: l.id, nhan: l.nhan, lyDo: l.lyDo(n), giaiThich: l.giaiThich(n) }],
+  });
+  const lenChinh = (l: Luat) => l.chinh || khop.some((x) => x.chinh && x.mang === l.mang);
+
   const theoY = new Map<string, Kieng>();
-  for (const l of LUAT.filter((x) => x.khi(n)).sort((a, b) => a.uuTien - b.uuTien)) {
-    const nguon = { id: l.id, nhan: l.nhan, lyDo: l.lyDo(n), giaiThich: l.giaiThich(n) };
+  for (const l of khop.filter(lenChinh)) {
     const co = theoY.get(l.y);
-    if (co) co.nguon.push(nguon);
-    else theoY.set(l.y, { cau: l.cau, nguon: [nguon] });
+    if (co) co.nguon.push(...viet(l).nguon);
+    else theoY.set(l.y, viet(l));
   }
-  return [...theoY.values()].slice(0, TOI_DA);
+  const nhe = khop.find((l) => !lenChinh(l));
+  const chung = d.tamNuong ? 'Tam Nương' : d.nguyetKy ? 'Nguyệt Kỵ' : null;
+  return {
+    chinh: [...theoY.values()].slice(0, TOI_DA),
+    nhe: nhe ? viet(nhe) : null,
+    chung: chung && `Kiêng chung (không theo lá số): ${chung}, tránh khởi hành xa và khởi sự.`,
+  };
+}
+
+/** Cả cuốn lịch. Mỗi lần một luật khớp thì chuyển sang cách nói kế tiếp, đếm từ ngày đầu lịch nên mở lại vẫn ra đúng câu đó. */
+export function kiengLich(days: DayInfo[], menh: Menh): Map<string, KiengNgay> {
+  const lan = new Map<string, number>();
+  return new Map(
+    days.map((d) => {
+      const k = kiengOf(d, menh, (id) => lan.get(id) ?? 0);
+      for (const { id } of [...k.chinh, ...(k.nhe ? [k.nhe] : [])].flatMap((x) => x.nguon)) lan.set(id, (lan.get(id) ?? 0) + 1);
+      return [d.date, k];
+    }),
+  );
 }
 
 /** Ngày có Hóa Kỵ vào cung Mệnh, để chấm đỏ trên lịch tháng. */
-export const kyVaoMenh = (list: Kieng[]): boolean => list.some((k) => k.nguon.some((n) => n.id === 'ky-menh'));
+export const kyVaoMenh = (k: KiengNgay): boolean => k.chinh.some((x) => x.nguon.some((n) => n.id === 'ky-menh'));

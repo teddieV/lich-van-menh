@@ -44,14 +44,17 @@ function title(d: DayInfo): string {
 function describe(d: DayInfo, cal: Calendar): string {
   const tuoi = cal.tuoi && canChiName(cal.tuoi);
   const nhac = cal.reminders.get(d.date)!;
-  const kieng = cal.kieng.get(d.date)!.map((k, i) => `${i + 1}. ${k.cau} (${k.nguon.map((n) => `${n.lyDo}. ${n.nhan}`).join('; ')})`);
+  const { chinh, nhe, chung } = cal.kieng.get(d.date)!;
+  const kieng = chinh.map((k, i) => `${i + 1}. ${k.cau} (${k.nguon.map((n) => `${n.lyDo}. ${n.nhan}`).join('; ')})`);
   const hop = hopLine(d);
   // Thiếu lá số hoặc giờ sinh thì không dám nói là không có điều kiêng.
   const du = tuoi && !cal.thieu.laSo && !cal.thieu.gioSinh;
   return [
     `Âm lịch ${d.lunar.day}/${d.lunar.month}, ngày ${d.canChi}.${tuoi && d.level ? ` Tuổi ${tuoi}: ${d.kind === 'HUNG' ? `xung${d.level === 'nặng' ? ' nặng' : ''}` : d.level}.` : ''}`,
     `Sao ${d.star} (${d.hoangDao ? 'hoàng đạo' : 'hắc đạo'}), Trực ${d.truc}.`,
-    ...(kieng.length ? ['Kiêng hôm nay:', ...kieng] : du ? ['Hôm nay không có điều kiêng riêng.'] : []),
+    ...(kieng.length ? ['Kiêng hôm nay:', ...kieng] : du ? ['Hôm nay không có điều kiêng lớn.'] : []),
+    ...(nhe ? [`Lưu ý nhẹ (Tử Vi): ${nhe.cau}`] : []),
+    ...(chung ? [chung] : []),
     ...(hop ? [hop] : []),
     `Giờ hoàng đạo: ${d.gioHoangDao.join(', ')}.`,
     `Hướng: Hỷ Thần ${d.huong.hyThan}, Tài Thần ${d.huong.taiThan}.`,

@@ -44,7 +44,9 @@ describe('nội dung sự kiện', () => {
   });
   test('ghi Kiêng hôm nay kèm lý do và nguồn, không còn Nên/Tránh viết sẵn', () => {
     const e = event('xung', '2027-07-09').replaceAll('\\,', ',');
-    expect(e).toContain('Kiêng hôm nay:\\n1. Giữ mồm giữ miệng, hoãn ký kết và quyết định lớn. (Ngày Sửu xung với tuổi của bạn, can ngày cũng khắc. Lịch)');
+    expect(e).toMatch(/Kiêng hôm nay:\\n1\. \p{Lu}[^(]+\. \(Ngày Sửu xung với tuổi của bạn, can ngày cũng khắc\. Lịch\)/u);
+    const tamNuong = cal.days.find((d) => d.kind === 'HUNG' && d.tamNuong)!;
+    expect(event('xung', tamNuong.date)).toContain('Kiêng chung (không theo lá số): ');
     // Thiếu lá số thì để trống chứ không nói là không có điều kiêng.
     expect(event('dai-cat', '2027-07-11')).not.toMatch(/Kiêng hôm nay|không có điều kiêng/);
     expect(make('xung') + make('dai-cat')).not.toMatch(/Nên: |Tránh: /);

@@ -1,6 +1,6 @@
 import loiNhac from '../data/loi-nhac.json';
 import { dayInfo, type CanChi, type DayInfo } from './core/day';
-import { kiengOf, type Kieng, type Menh } from './core/kieng';
+import { kiengLich, type KiengNgay, type Menh } from './core/kieng';
 import { buildReminders, type Reminder } from './core/reminder';
 import { FIRST, shiftDate } from './route';
 
@@ -10,7 +10,7 @@ export interface Calendar {
   byDate: Map<string, DayInfo>;
   reminders: Map<string, Reminder>;
   /** Điều kiêng riêng của từng ngày. */
-  kieng: Map<string, Kieng[]>;
+  kieng: Map<string, KiengNgay>;
   /** Vì sao điều kiêng chưa đủ nguồn: chưa có lá số Tử Vi, chưa có giờ sinh. */
   thieu: { laSo: boolean; gioSinh: boolean };
 }
@@ -24,7 +24,7 @@ export function buildCalendar(tuoi: CanChi | null, menh: Menh = { laSo: null, ba
     days,
     byDate: new Map(days.map((d) => [d.date, d])),
     reminders: buildReminders(days, loiNhac),
-    kieng: new Map(days.map((d) => [d.date, kiengOf(d, menh)])),
+    kieng: kiengLich(days, menh),
     thieu: { laSo: !menh.laSo, gioSinh: !menh.batTu },
   };
 }
