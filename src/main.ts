@@ -40,6 +40,8 @@ function render(): void {
 function profileChanged(): void {
   profile = loadProfile();
   calendar = calendarOf();
+  // Xin trình duyệt đừng tự xóa hồ sơ khi máy sắp hết bộ nhớ.
+  if (profile) void navigator.storage?.persist?.();
   render();
   scrollTo(0, 0);
 }
@@ -61,3 +63,4 @@ addEventListener('touchend', (e) => {
 
 addEventListener('hashchange', render);
 render();
+if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register('./sw.js').catch(console.error);
