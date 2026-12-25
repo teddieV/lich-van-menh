@@ -69,7 +69,7 @@ Google Fonts, đều có bộ chữ tiếng Việt:
 
 1. **Thanh điều hướng**: nút ‹ › tròn viền `line-strong`, giữa là "THÁNG 1 · 2027" (nhãn) và thứ (Noto Serif 15px). Vuốt trái/phải cũng đổi ngày.
 2. **Tờ lịch**: nhãn loại ngày (chip màu + lý do: "Ngọ lục hợp tuổi Mùi") · con dấu son xoay −5° góc trên phải · số ngày to ở giữa · kẻ ngang `ink` · hàng dưới: **mặt trăng SVG vẽ đúng pha theo ngày âm** + ngày âm + can chi ngày/tháng/năm.
-3. **Lời nhắc hôm nay**: khối nền `ink`, chữ `paper`, nhãn `gold`, câu ở giữa, dưới là nguồn ("Tục ngữ"). Lấy từ `data/loi-nhac.json`.
+3. **Lời nhắc hôm nay**: khối nền `ink`, chữ `paper`, nhãn `gold`, câu ở giữa, dưới là tác giả và tác phẩm (danh ngôn thế giới). Lấy từ `data/loi-nhac.json`.
 4. **Sao trực nhật**: vòng tròn viền màu loại ngày chứa chữ Hán tên sao, tên sao + "hoàng đạo/hắc đạo", một dòng ý nghĩa.
 5. **Nên / Tránh**: lưới 2 cột (nhãn 56px | nội dung), kẻ đứt trên dưới.
 6. **Giờ hoàng đạo**: lưới 3 cột, chi in đậm Noto Serif + khung giờ.

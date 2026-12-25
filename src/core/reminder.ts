@@ -1,42 +1,31 @@
 import type { DayInfo } from './day';
 
-export interface ReminderLists {
-  source: string;
-  cat: string[];
-  hung: string[];
-  chung: string[];
-}
 export interface Reminder {
-  /** Câu gốc. */
   text: string;
-  /** Lời nhắc thêm, không thuộc câu gốc. */
-  note: string | null;
-  source: string;
+  author: string;
+  /** Tác phẩm và vị trí của câu. */
+  work: string;
 }
+export type ReminderLists = Record<'cat' | 'hung' | 'chung', Reminder[]>;
 
 /** Không dùng lại câu đã hiện trong chừng này ngày trước đó. */
 const KHONG_LAP = 6;
 
-function parse(line: string, source: string): Reminder {
-  const [text, note] = line.split(' — ') as [string, string | undefined];
-  if (!note) return { text, note: null, source };
-  return { text: `${text}.`, note: note[0]!.toUpperCase() + note.slice(1), source };
-}
-
-/** Mỗi ngày một câu cố định theo loại ngày: lấy câu theo số thứ tự ngày, trùng câu gần đây thì lấy câu kế tiếp. */
+/** Mỗi ngày một câu cố định theo loại ngày: lấy theo số thứ tự ngày, trùng câu gần đây hay tác giả hôm trước thì lấy câu kế. */
 export function buildReminders(days: DayInfo[], lists: ReminderLists): Map<string, Reminder> {
-  const theoLoai: Record<DayInfo['kind'], string[]> = {
+  const theoLoai: Record<DayInfo['kind'], Reminder[]> = {
     CAT: [...lists.cat, ...lists.chung],
     HUNG: [...lists.hung, ...lists.chung],
     THUONG: [...lists.chung, ...lists.cat, ...lists.hung],
   };
-  const chosen: string[] = [];
+  const chosen: Reminder[] = [];
   days.forEach((d, i) => {
     const list = theoLoai[d.kind];
     const recent = chosen.slice(-KHONG_LAP);
+    const trung = (r: Reminder) => recent.includes(r) || r.author === recent.at(-1)?.author;
     let k = i % list.length;
-    for (let tries = 0; recent.includes(list[k]!) && tries < list.length; tries++) k = (k + 1) % list.length;
+    for (let tries = 0; trung(list[k]!) && tries < list.length; tries++) k = (k + 1) % list.length;
     chosen.push(list[k]!);
   });
-  return new Map(days.map((d, i) => [d.date, parse(chosen[i]!, lists.source)]));
+  return new Map(days.map((d, i) => [d.date, chosen[i]!]));
 }
