@@ -1,4 +1,5 @@
 import type { Viec } from './core/day';
+import type { ExportKind } from './core/ics';
 import { isRealDate } from './core/profile';
 
 export const FIRST = '2027-01-01';
@@ -10,7 +11,8 @@ export type Route =
   | { screen: 'thang'; month: string; viec: Viec | null }
   | { screen: 'nam' }
   | { screen: 'tong-quan' }
-  | { screen: 'ho-so' };
+  | { screen: 'ho-so' }
+  | { screen: 'xuat'; loai: ExportKind };
 
 const inRange = (date: string) => date >= FIRST && date <= LAST;
 export const clampDate = (date: string): string => (date < FIRST ? FIRST : date > LAST ? LAST : date);
@@ -19,6 +21,10 @@ export function parseRoute(hash: string, today: string): Route {
   const [path = '', query = ''] = hash.replace(/^#\/?/, '').split('?');
   const [screen, arg = ''] = path.split('/');
   if (screen === 'nam' || screen === 'tong-quan' || screen === 'ho-so') return { screen };
+  if (screen === 'xuat') {
+    const loai = new URLSearchParams(query).get('loai') ?? '';
+    return { screen, loai: loai === 'xung' || VIEC.includes(loai) ? (loai as ExportKind) : 'dai-cat' };
+  }
   if (screen === 'ngay' && isRealDate(arg) && inRange(arg)) return { screen, date: arg };
   if (screen === 'thang' && isRealDate(`${arg}-01`) && inRange(`${arg}-01`)) {
     const viec = new URLSearchParams(query).get('viec') ?? '';
@@ -49,4 +55,5 @@ export function weekOf(date: string): string[] {
 }
 
 export const dayHref = (date: string) => `#/ngay/${date}`;
+export const exportHref = (loai: ExportKind) => `#/xuat?loai=${loai}`;
 export const monthHref = (month: string, viec: Viec | null) => `#/thang/${month}${viec ? `?viec=${viec}` : ''}`;

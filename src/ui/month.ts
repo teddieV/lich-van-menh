@@ -3,7 +3,7 @@ import { loiDan, VIEC_ALL, VIEC_NAME } from '../core/advice';
 import { bacNgay, type Bac, type DayInfo, type Viec } from '../core/day';
 import { dayOf, lunarSpan, monthOf, weekday } from '../core/format';
 import { matchDays } from '../core/overview';
-import { dayHref, monthHref, shiftMonth } from '../route';
+import { dayHref, exportHref, monthHref, shiftMonth } from '../route';
 import { arrow, footNav, h, NOTE } from './dom';
 
 const TEN_BAC: Record<Bac, string | null> = { 'dai-cat': 'đại cát', tot: 'tốt', 'xung-nang': 'xung nặng', xung: 'xung tuổi', thuong: null };
@@ -88,6 +88,7 @@ export function monthScreen(month: string, viec: Viec | null, cal: Calendar, tod
       h('h2', {}, 'Ngày xung · giữ mồm giữ miệng'),
       ...xung.map((d) => h('a', { href: dayHref(d.date) }, dateBlock(d),
         h('span', {}, `${d.canChi} · `, d.level === 'nặng' ? h('b', {}, 'xung nặng') : 'xung tuổi', ` · Trực ${d.truc}`, h('br'), loiDan(d))))),
+    h('a', { class: 'pick', href: exportHref(viec ?? 'dai-cat') }, viec ? `Xuất ngày hợp ${VIEC_NAME[viec].toLowerCase()} sang lịch` : 'Xuất sang lịch điện thoại'),
     prev && h('p', { class: 'step-back' }, h('a', { href: monthHref(prev, viec), 'data-nav': 'prev' }, `Tháng ${monthOf(`${prev}-01`)} trước đó`)),
     footNav('thang', today),
     h('footer', {}, h('p', { class: 'note' }, NOTE)),

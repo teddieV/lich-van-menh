@@ -5,6 +5,7 @@ import { tuoiOf } from './core/profile';
 import { clampDate, parseRoute } from './route';
 import { loadProfile } from './store';
 import { dayScreen } from './ui/day';
+import { exportScreen } from './ui/export';
 import { monthScreen } from './ui/month';
 import { overviewScreen } from './ui/overview';
 import { profileScreen } from './ui/profile';
@@ -25,6 +26,7 @@ function render(): void {
     route.screen === 'thang' ? monthScreen(route.month, route.viec, calendar, today())
     : route.screen === 'nam' ? yearScreen(calendar, profile?.yearReport?.tieuHan ?? null, today())
     : route.screen === 'tong-quan' ? overviewScreen(profile?.yearReport ?? null, today())
+    : route.screen === 'xuat' ? exportScreen(route.loai, calendar, today())
     : route.screen === 'ho-so' ? profileScreen(profile, profileChanged, today())
     : dayScreen(route.date, calendar, today());
   document.body.replaceChildren(screen);

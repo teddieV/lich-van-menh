@@ -1,4 +1,15 @@
-import type { DayInfo } from './day';
+import { advice, viecList } from './advice';
+import type { DayInfo, Viec } from './day';
+import type { Reminder } from './reminder';
+
+/** Bộ lọc khi xuất: ngày đại cát, ngày xung, hoặc ngày hợp một việc. */
+export type ExportKind = 'dai-cat' | 'xung' | Viec;
+
+export function pickDays(days: DayInfo[], kind: ExportKind): DayInfo[] {
+  if (kind === 'dai-cat') return days.filter((d) => d.daiCat);
+  if (kind === 'xung') return days.filter((d) => d.kind === 'HUNG');
+  return days.filter((d) => d.viecHop.includes(kind));
+}
 
 const escapeText = (s: string) => s.replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\n/g, '\\n');
 
@@ -22,34 +33,44 @@ function fold(line: string): string {
 const compact = (iso: string) => iso.replaceAll('-', '');
 const nextDay = (iso: string) => new Date(Date.parse(`${iso}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
 
-function describe(d: DayInfo, tuoi: string): string {
-  const sao = `${d.hoangDao ? 'hoàng đạo' : 'hắc đạo'} (${d.star})`;
-  const chi = d.canChi.split(' ')[1];
-  const body =
-    d.kind === 'CAT'
-      ? `Ngày ${sao}, chi ${chi} ${d.level} với tuổi ${tuoi}, không phạm Tam Nương, Nguyệt Kỵ.\nTheo sách: hợp khởi sự việc mới, phỏng vấn, nộp hồ sơ, ký kết, đi xa.`
-      : `Ngày ${chi} xung${d.level === 'nặng' ? ' nặng (thiên khắc địa xung)' : ''} với tuổi ${tuoi}, ngày ${sao}.\nTheo sách: tránh khởi sự việc lớn, ký kết, cãi vã. Việc thường ngày vẫn làm bình thường.`;
-  return `Âm lịch ${d.lunar.day}/${d.lunar.month}. ${body}\nGiờ hoàng đạo: ${d.gioHoangDao.join(', ')}.\nTính theo lịch can chi truyền thống, chỉ để tham khảo.`;
+/** Loại ngày trong UID: phụ thuộc ngày, không phụ thuộc bộ lọc, nên xuất từ bộ lọc nào cũng ra cùng một mã. */
+const loai = (d: DayInfo) => (d.kind === 'HUNG' ? 'xung' : d.daiCat ? 'daicat' : 'hopviec');
+
+function title(d: DayInfo): string {
+  if (d.kind === 'HUNG') return `🔴 ${d.level === 'nặng' ? 'Xung nặng' : 'Xung tuổi'} – ${d.canChi}`;
+  return `${d.daiCat ? '🟢 Đại cát' : '🟡 Hợp việc'} – ${viecList(d.viecHop).toLowerCase()}`;
 }
 
-/** File .ics gồm ngày tốt và ngày nên tránh. UID cố định theo ngày để nhập lại thì cập nhật chứ không nhân đôi. */
-export function buildIcs(days: DayInfo[], tuoi: string, now: Date): string {
+function describe(d: DayInfo, tuoi: string | null, nhac: Reminder): string {
+  const { nen, tranh } = advice(d);
+  return [
+    `Âm lịch ${d.lunar.day}/${d.lunar.month}, ngày ${d.canChi}.${tuoi && d.level ? ` Tuổi ${tuoi}: ${d.kind === 'HUNG' ? `xung${d.level === 'nặng' ? ' nặng' : ''}` : d.level}.` : ''}`,
+    `Sao ${d.star} (${d.hoangDao ? 'hoàng đạo' : 'hắc đạo'}), Trực ${d.truc}.`,
+    `Nên: ${nen.join('. ')}.`,
+    `Tránh: ${tranh.join('. ')}.`,
+    `Giờ hoàng đạo: ${d.gioHoangDao.join(', ')}.`,
+    `Hướng: Hỷ Thần ${d.huong.hyThan}, Tài Thần ${d.huong.taiThan}.`,
+    `“${nhac.text}” ${nhac.author}, ${nhac.work}.`,
+    'Tính theo lịch can chi truyền thống, chỉ để tham khảo.',
+  ].join('\n');
+}
+
+/** File .ics cho các ngày đã chọn. UID cố định nên nhập lại thì cập nhật chứ không nhân đôi. */
+export function buildIcs(days: DayInfo[], tuoi: string | null, reminders: Map<string, Reminder>, now: Date): string {
   const stamp = now.toISOString().replace(/[-:]|\.\d+/g, '');
   const lines = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Lich Van Menh//VI', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
-    `X-WR-CALNAME:Ngày tốt xấu, tuổi ${tuoi}`, 'X-WR-TIMEZONE:Asia/Ho_Chi_Minh',
+    'X-WR-CALNAME:Lịch Vận Mệnh 2027', 'X-WR-TIMEZONE:Asia/Ho_Chi_Minh',
   ];
   for (const d of days) {
-    if (d.kind === 'THUONG') continue;
-    const title =
-      d.kind === 'CAT' ? `🟢 Ngày tốt – ${d.canChi}` : `🔴 Ngày nên tránh – ${d.canChi}${d.level === 'nặng' ? ' (nặng)' : ''}`;
     lines.push(
-      'BEGIN:VEVENT', `UID:${compact(d.date)}-${d.kind}@ngaytotxau`, `DTSTAMP:${stamp}`,
+      'BEGIN:VEVENT', `UID:${d.date}-${loai(d)}@lich-van-menh`, `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${compact(d.date)}`, `DTEND;VALUE=DATE:${compact(nextDay(d.date))}`,
-      `SUMMARY:${escapeText(title)}`, `DESCRIPTION:${escapeText(describe(d, tuoi))}`, 'TRANSP:TRANSPARENT',
+      `SUMMARY:${escapeText(title(d))}`, `DESCRIPTION:${escapeText(describe(d, tuoi, reminders.get(d.date)!))}`, 'TRANSP:TRANSPARENT',
     );
+    // Sự kiện cả ngày bắt đầu lúc 0h: lùi 4 tiếng là 20:00 tối hôm trước.
     if (d.kind === 'HUNG')
-      lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escapeText(`Mai là ${title}`)}`, 'TRIGGER:-PT4H', 'END:VALARM');
+      lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escapeText('Mai là ngày xung: giữ mồm giữ miệng, hoãn việc lớn')}`, 'TRIGGER:-PT4H', 'END:VALARM');
     lines.push('END:VEVENT');
   }
   lines.push('END:VCALENDAR');

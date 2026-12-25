@@ -2,7 +2,7 @@ import type { Calendar } from '../calendar';
 import { bacNgay, canChiName } from '../core/day';
 import { dayOf } from '../core/format';
 import { countBac, yearLine } from '../core/overview';
-import { monthHref } from '../route';
+import { exportHref, monthHref } from '../route';
 import { footNav, h, NOTE } from './dom';
 
 const YEAR = '2027';
@@ -39,6 +39,7 @@ export function yearScreen(cal: Calendar, tieuHan: string | null, today: string)
     h('p', { class: 'legend' }, ...legend.map(([bac, name]) => h('span', {}, h('i', { class: `swatch ${bac}` }), name))),
     h('div', { class: 'months' }, ...Array.from({ length: 12 }, (_, i) => miniMonth(`${YEAR}-${String(i + 1).padStart(2, '0')}`, cal))),
     h('a', { class: 'year-more', href: monthHref('2028-01', null) }, 'Xem tiếp 1/1 – 25/1/2028, hết năm Đinh Mùi'),
+    h('a', { class: 'pick', href: exportHref('dai-cat') }, 'Xuất sang lịch điện thoại'),
     footNav('nam', today),
     h('footer', {}, h('p', { class: 'note' }, NOTE)),
   );
