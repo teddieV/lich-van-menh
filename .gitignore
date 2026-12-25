@@ -1,0 +1,12 @@
+node_modules/
+dist/
+
+# Dữ liệu cá nhân: không đưa lên repo công khai
+data/profile.json
+data/tu-vi-chart.md
+data/year-*
+data/ho-so-app.json
+data/*.ics
+# Hai mục dưới có ghi họ tên / ngày sinh trong nội dung
+CLAUDE.md
+reference/

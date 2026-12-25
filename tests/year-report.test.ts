@@ -1,0 +1,47 @@
+import { describe, expect, test } from 'vitest';
+import { buildReport, type Claim, type YearSource } from '../src/core/year-report';
+
+const claim = (id: string, over: Partial<Claim> = {}): Claim => ({
+  id, theme: 'su-nghiep', claim: 'c', basis: 'b', timing: null, polarity: 'thuan', specificity: 2, ...over,
+});
+const source = (over: Partial<YearSource> = {}): YearSource => ({
+  year: 2027,
+  systems: [
+    { system: 'Bát Tự', claims: [claim('BT-1'), claim('BT-2', { polarity: 'nghich' })] },
+    { system: 'Thần Số Học', claims: [claim('TSH-1', { specificity: 1 }), claim('TSH-2', { specificity: 5 }), claim('TSH-3', { theme: 'hoc-tap' })] },
+  ],
+  convergences: [{ title: 't', summary: 's', claimIds: ['BT-1', 'TSH-1'] }],
+  conflicts: [{ title: 'x', note: 'n', sides: [{ says: 'a', claimIds: ['BT-2'] }, { says: 'b', claimIds: ['TSH-2'] }] }],
+  focus: [{ title: 'f', why: 'w', claimIds: ['BT-1'], months: ['2027-02'], actions: ['làm'] }],
+  ...over,
+});
+
+describe('ghép báo cáo năm', () => {
+  test('hội tụ toàn claim cụ thể ≤ 2 bị đánh dấu chung-chung', () => {
+    expect(buildReport(source()).convergences[0]).toMatchObject({
+      theme: 'su-nghiep', polarity: 'thuan', systems: ['Bát Tự', 'Thần Số Học'], do_cu_the: 1.5, chungChung: true,
+    });
+  });
+  test('có một claim cụ thể hơn 2 thì không còn chung-chung', () => {
+    const r = buildReport(source({ convergences: [{ title: 't', summary: 's', claimIds: ['BT-1', 'TSH-2'] }] }));
+    expect(r.convergences[0]).toMatchObject({ do_cu_the: 3.5, chungChung: false });
+  });
+  test('claim không nằm trong hội tụ hay mâu thuẫn thành claim đơn lẻ', () => {
+    expect(buildReport(source()).singletons).toEqual(['TSH-3']);
+  });
+});
+
+describe('từ chối dữ liệu ghép sai', () => {
+  const conv = (claimIds: string[]) => source({ convergences: [{ title: 't', summary: 's', claimIds }] });
+  test.each([
+    ['hội tụ khác chiều', conv(['BT-2', 'TSH-1']), /cùng chủ đề và chiều/],
+    ['hội tụ khác chủ đề', conv(['BT-1', 'TSH-3']), /cùng chủ đề và chiều/],
+    ['hội tụ chỉ một hệ', conv(['TSH-1', 'TSH-2']), /ít nhất 2 hệ/],
+    ['mã claim không tồn tại', conv(['BT-1', 'TV-9']), /TV-9/],
+    ['mã claim trùng', source({ systems: [{ system: 'Bát Tự', claims: [claim('BT-1'), claim('BT-1')] }] }), /trùng/],
+    ['quá 12 claim', source({ systems: [{ system: 'Bát Tự', claims: Array.from({ length: 13 }, (_, i) => claim(`BT-${i}`)) }] }), /12/],
+    ['thiếu basis', source({ systems: [{ system: 'Bát Tự', claims: [claim('BT-1', { basis: ' ' })] }] }), /basis/],
+  ])('%s', (_name, src, message) => {
+    expect(() => buildReport(src)).toThrow(message);
+  });
+});
