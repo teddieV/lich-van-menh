@@ -1,6 +1,7 @@
 import type { Calendar } from '../calendar';
 import { bacNgay, canChiName } from '../core/day';
 import { dayOf } from '../core/format';
+import { coKiengChinh } from '../core/kieng';
 import { countBac, yearLine } from '../core/overview';
 import { exportHref, monthHref } from '../route';
 import { ending, h } from './dom';
@@ -17,7 +18,7 @@ function miniMonth(month: string, cal: Calendar): HTMLElement {
     h('span', { class: 'mini-head' }, h('b', {}, name), n.daiCat > 0 && h('span', {}, `${n.daiCat} đại cát`)),
     h('span', { class: 'mini-grid' },
       ...Array.from({ length: blanks }, () => h('span', {})),
-      ...days.map((d) => h('span', { class: bacNgay(d) }, String(dayOf(d.date))))));
+      ...days.map((d) => h('span', { class: `${bacNgay(d)}${coKiengChinh(cal.kieng.get(d.date)!) ? ' co-kieng' : ''}` }, String(dayOf(d.date))))));
 }
 
 export function yearScreen(cal: Calendar, tieuHan: string | null, today: string): HTMLElement {
@@ -27,17 +28,16 @@ export function yearScreen(cal: Calendar, tieuHan: string | null, today: string)
   return h(
     'main',
     { class: 'year' },
-    h('header', { class: 'year-head' },
-      h('div', {},
-        h('p', { class: 'label' }, cal.tuoi ? `Lịch riêng · tuổi ${canChiName(cal.tuoi)}` : 'Lịch chung'),
-        h('h1', {}, `Năm ${YEAR}`),
-        h('p', {}, yearLine(cal.days, cal.tuoi, tieuHan))),
-      h('span', { class: 'year-seal', lang: 'zh', 'aria-hidden': 'true' }, '丁', h('br'), '未')),
+    h('header', { class: 'plate-thang plate-nam' },
+      h('h1', {}, `Năm ${YEAR}`),
+      h('p', {}, cal.tuoi ? `Lịch riêng tuổi ${canChiName(cal.tuoi)}` : 'Lịch chung'),
+      h('p', { class: 'year-line' }, yearLine(cal.days, cal.tuoi, tieuHan))),
     cal.tuoi
-      ? h('dl', { class: 'counts' }, count('dai-cat', n.daiCat, 'ngày đại cát'), count('tot', n.tot, 'ngày lành'), count('xung', n.xung, 'ngày xung tuổi'))
+      ? h('dl', { class: 'counts' }, count('dai-cat', n.daiCat, 'ngày đại cát'), count('tot', n.tot, 'ngày lành'), count('xung', n.xung, 'ngày xung'))
       : h('p', { class: 'warn' }, 'Chưa có hồ sơ nên lịch chưa tô được ngày đại cát, ngày xung. ', h('a', { href: '#/ho-so' }, 'Nạp hồ sơ')),
-    h('p', { class: 'legend' }, ...legend.map(([bac, name]) => h('span', {}, h('i', { class: `swatch ${bac}` }), name))),
-    cal.tuoi && h('p', { class: 'small legend-note' }, 'Ngày lành là ngày hợp tuổi nhưng không hợp việc lớn nào.'),
+    h('p', { class: 'legend' }, ...legend.map(([bac, name]) => h('span', {}, h('i', { class: `swatch ${bac}` }), name)),
+      cal.tuoi && h('span', {}, h('i', { class: 'dot-kieng' }), 'Có điều kiêng chính')),
+    cal.tuoi && h('p', { class: 'small legend-note' }, 'Ngày lành: hợp tuổi, không hợp việc lớn nào.'),
     h('div', { class: 'months' }, ...Array.from({ length: 12 }, (_, i) => miniMonth(`${YEAR}-${String(i + 1).padStart(2, '0')}`, cal))),
     h('a', { class: 'year-more', href: monthHref('2028-01', null) }, 'Xem tiếp 1/1 – 25/1/2028, hết năm Đinh Mùi'),
     h('a', { class: 'pick', href: exportHref('dai-cat') }, 'Xuất sang lịch điện thoại'),

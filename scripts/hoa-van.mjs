@@ -124,6 +124,13 @@ const pondThang = [
 ].join('');
 const mepThang = `M-6 -6H396V${HT}Q350 ${HT + 4} 310 ${HT - 1}T220 ${HT + 2}T120 ${HT - 2}T40 ${HT + 2}T-6 ${HT}Z`;
 
+/** Mặt trời son mang tên năm Đinh Mùi, mọc trên sóng: hình của lịch năm. */
+const chuNam = ['丁', '未'].map((c, i) => `<text x="318" y="${92 + i * 36}" font-family="H" font-size="36" font-weight="700" text-anchor="middle" fill="${C.card}" stroke="${C.card}" stroke-width=".6">${c}</text>`).join('');
+const binhMinh = [
+  `<circle cx="318" cy="94" r="56" fill="${C.bad}"/><circle cx="318" cy="94" r="50" fill="none" stroke="${C.card}" stroke-width="1.8"/>`, chuNam,
+  `<g transform="translate(0 ${HT - 52})">${waves(W, 5, 19, C.great, C.card, 1.8)}</g>`,
+].join('');
+
 const seal = (han, bg) => [72, 72, 3, `<g filter="url(#stamp)" transform="translate(3 3) rotate(-5 33 33)"><path d="M4 6Q18 2 33 4T62 5Q65 20 62 34T61 61Q46 64 32 62T5 61Q2 46 4 32T4 6Z" fill="${bg}"/><path d="M9 10Q32 7 57 10Q59 33 57 57Q33 59 9 57Q7 33 9 10Z" fill="none" stroke="${C.card}" stroke-width="1.8"/><text x="33" y="47" font-family="H" font-size="40" font-weight="700" text-anchor="middle" fill="${C.card}" stroke="${C.card}" stroke-width=".8">${han}</text></g>`];
 
 /** Thớ giấy dó, lặp liền mạch: sợi nào chạm mép thì vẽ thêm ở mép đối diện. */
@@ -146,6 +153,7 @@ const ART = {
   'sen': plate(C.great, pond),
   'song': plate(C.bad, swell(W, H, 26, C.bad, C.deep, C.card, 2)),
   'sen-thang': plate(C.moon, pondThang, HT, mepThang, [0.52, 0.66]),
+  'binh-minh': plate(C.moon, binhMinh, HT, mepThang, [0.52, 0.66]),
   'dai-may': [342, 48, 3, `<g filter="url(#rough)">${cloud(58, 43, 18, 1, C.card, C.good, 1.7)}${cloud(286, 43, 18, -1, C.card, C.good, 1.7)}${cloud(171, 43, 27, 1, C.card, C.good, 1.7)}</g>`],
   'dai-song': [342, 40, 3, `<g filter="url(#rough)">${waves(342, 3, 19, C.bad, C.card, 1.6)}</g>`],
   'net-but': [342, 12, 3, `<path d="M3 7Q70 2 170 5T339 4Q270 9 178 8T3 7Z" fill="${C.ink}" filter="url(#stamp)"/>`],

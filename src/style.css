@@ -61,7 +61,7 @@ main { min-height: 100dvh; display: flex; flex-direction: column; gap: 16px; pad
 .notice { padding: 10px 14px; border: 1px solid var(--moon); border-radius: 3px; background: var(--match-tint); font-size: 13px; }
 
 /* Chi tiết ngày: mộc bản trên giấy dó, hai mức đậm và nhẹ */
-:is(.day, .month) { background: url('./hoa-van/giay.webp') 50% 0 / 390px 844px; }
+:is(.day, .month, .year) { background: url('./hoa-van/giay.webp') 50% 0 / 390px 844px; }
 .day { --tone: var(--ink); gap: 14px; }
 .day.dai-cat { --tone: var(--great); }
 .day.tot { --tone: var(--good); }
@@ -160,22 +160,28 @@ main { min-height: 100dvh; display: flex; flex-direction: column; gap: 16px; pad
 /* Khung nhắc của các màn khác */
 .warn { padding: 12px 16px; border: 1px solid var(--bad); border-radius: 3px; color: var(--bad); font-weight: 600; text-align: center; }
 
-/* Nút chọn mục và chú giải, dùng ở Cả năm và Tổng quan */
+/* Nút chọn mục của Tổng quan */
 .filter { flex: 1 1 auto; min-height: 44px; padding: 0 6px; white-space: nowrap; border: 1px solid var(--line-strong); border-radius: 22px; background: transparent; color: var(--ink); font: 600 13px var(--sans); cursor: pointer; }
+
+/* Chung cho lịch tháng và lịch năm: mức đậm, mảng vàng có hình, màu và hình của từng loại ngày */
+:is(.month, .year) { --mep-tren: var(--moon); }
+.plate-thang { aspect-ratio: 390 / 206; margin: -18px -20px 0; padding: 4px 20px 0; background: url('./hoa-van/sen-thang.webp') 0 0 / 100% auto no-repeat, linear-gradient(var(--moon) 48%, transparent 48%); }
+.plate-thang p { max-width: 66%; margin-top: 4px; font-weight: 600; line-height: 1.3; text-wrap: balance; }
+:is(.month, .year) h1 { font: 800 clamp(36px, 12.2vw, 46px)/1.05 var(--serif); letter-spacing: -0.02em; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--ink-2); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
-.swatch { flex: none; width: 14px; height: 14px; border-radius: 3px; }
-.swatch.dai-cat { background: var(--great); }
-.swatch.xung-nang { background: var(--bad); }
-.swatch.tot { box-shadow: inset 0 0 0 2px var(--good); }
-.swatch.xung { box-shadow: inset 0 0 0 2px var(--bad); }
+.dai-cat, .tot { --o: var(--great); }
+.xung-nang, .xung { --o: var(--bad); }
+.match { --o: var(--moon); }
+.swatch { flex: none; width: 14px; height: 14px; background: var(--o); clip-path: var(--mang); }
+.swatch:is(.tot, .xung) { background: none; box-shadow: inset 0 0 0 2px var(--o); }
+.dot-kieng, .co-kieng::after { flex: none; width: 7px; height: 7px; border-radius: 4px; background: var(--bad); }
+.co-kieng::after { content: ''; position: absolute; }
+.co-kieng:is(:not(.thuong), .match)::after { box-shadow: 0 0 0 1.5px var(--paper-card); }
 
-/* Lịch tháng: mức đậm, đầm sen trên nền vàng */
-.month { --mep-tren: var(--moon); gap: 10px; }
-.plate-thang { aspect-ratio: 390 / 206; margin: -18px -20px 0; padding: 4px 20px 0; background: url('./hoa-van/sen-thang.webp') 0 0 / 100% auto no-repeat, linear-gradient(var(--moon) 48%, transparent 48%); }
+/* Lịch tháng */
+.month { gap: 10px; }
 .plate-thang .bar { margin: 0 -14px; }
-.month h1 { font: 800 clamp(36px, 12.2vw, 46px)/1.05 var(--serif); letter-spacing: -0.02em; }
-.plate-thang p { max-width: 66%; margin-top: 4px; font-weight: 600; line-height: 1.3; text-wrap: balance; }
 .filters { display: flex; justify-content: space-between; margin: 0 -8px; }
 .month .filter { position: relative; flex: none; border: 0; border-radius: 0; font-weight: 400; font-size: 14px; color: var(--ink-2); }
 .month .filter[aria-pressed='true'] { font-weight: 600; color: var(--ink); }
@@ -185,15 +191,9 @@ main { min-height: 100dvh; display: flex; flex-direction: column; gap: 16px; pad
 .grid-head { padding-bottom: 4px; font-size: 12px; text-align: center; color: var(--ink-3); }
 .grid-head :last-child { color: var(--bad); }
 .cell { position: relative; z-index: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 52px; color: var(--ink); text-decoration: none; }
-.cell:is(.dai-cat, .xung-nang, .tot, .xung, .match)::before { content: ''; position: absolute; z-index: -1; inset: 1px 1px; background: var(--o); clip-path: var(--hinh); }
+.cell:is(.dai-cat, .xung-nang, .tot, .xung, .match)::before { content: ''; position: absolute; z-index: -1; inset: 1px 1px; background: var(--o); clip-path: var(--hinh, var(--mang)); }
 .cell:nth-child(even)::before { transform: scaleX(-1); }
-.month .swatch { border-radius: 0; box-shadow: none; background: var(--o); clip-path: var(--hinh); }
-.month :is(.cell, .swatch) { --hinh: var(--mang); }
 .cell:is(.tot, .xung) { --hinh: var(--vien); }
-.month .swatch:is(.tot, .xung) { background: none; box-shadow: inset 0 0 0 2px var(--o); }
-.month :is(.dai-cat, .tot):is(.cell, .swatch) { --o: var(--great); }
-.month :is(.xung-nang, .xung):is(.cell, .swatch) { --o: var(--bad); }
-.month .match:is(.cell, .swatch) { --o: var(--moon); }
 .cell-n { font: 400 20px/1.2 var(--serif); }
 .cell-l { font-size: 12px; line-height: 1.3; color: var(--ink-3); }
 .cell-l.le { position: relative; font-weight: 600; }
@@ -208,9 +208,7 @@ main { min-height: 100dvh; display: flex; flex-direction: column; gap: 16px; pad
 .cell.xung { color: var(--bad); }
 .cell[aria-current] .cell-n { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .cell.dim { opacity: 0.3; }
-.cell.co-kieng::after, .dot-kieng { flex: none; width: 7px; height: 7px; border-radius: 4px; background: var(--bad); }
-.cell.co-kieng::after { content: ''; position: absolute; top: 2px; right: 2px; }
-.cell:is(:not(.thuong), .match).co-kieng::after { box-shadow: 0 0 0 1.5px var(--paper-card); }
+.cell.co-kieng::after { top: 2px; right: 2px; }
 .month section { margin-top: 10px; }
 .month section .small a { display: inline-flex; align-items: center; min-height: 44px; }
 .month h2.good { color: var(--great); }
@@ -247,31 +245,29 @@ main { min-height: 100dvh; display: flex; flex-direction: column; gap: 16px; pad
 .profile footer, .month footer, .day footer, .year footer, .overview footer, .export footer { margin-top: auto; }
 
 /* Lịch năm */
-.year { gap: 18px; }
-.year-head { display: flex; justify-content: space-between; align-items: flex-start; }
-.year h1 { margin-top: 4px; font: 800 34px/1.1 var(--serif); }
-.year-head p { margin-top: 2px; color: var(--ink-2); }
-.year-seal { flex: none; display: grid; place-content: center; width: 54px; height: 54px; border-radius: 4px; background: var(--bad); color: var(--paper-card); font: 700 22px/1 'Noto Serif SC', serif; text-align: center; transform: rotate(-5deg); box-shadow: inset 0 0 0 3px var(--bad), inset 0 0 0 4px var(--paper-card); }
-.counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--paper-card); border: 1px solid var(--line); border-radius: 3px; text-align: center; }
-.counts div { display: flex; flex-direction: column-reverse; padding: 12px 8px; }
-.counts div + div { border-left: 1px solid var(--line); }
-.counts dt { font-size: 12px; color: var(--ink-2); }
-.counts dd { font: 800 30px/1.4 var(--serif); }
-.counts .dai-cat { color: var(--great); }
-.counts .tot { color: var(--good); }
-.counts .xung { color: var(--bad); }
-.months { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
-.mini { padding: 10px 8px 8px; background: var(--paper-card); border: 1px solid var(--line); border-radius: 3px; color: inherit; text-decoration: none; }
-.mini-head { display: flex; justify-content: space-between; align-items: baseline; padding: 0 2px; }
-.mini-head b { font: 700 15px/1.5 var(--serif); }
+.year { gap: 14px; }
+.plate-nam { padding-top: 18px; background-image: url('./hoa-van/binh-minh.webp'), linear-gradient(var(--moon) 48%, transparent 48%); }
+.plate-nam p { max-width: 60%; }
+.plate-nam .year-line { font-weight: 400; }
+.counts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; }
+.counts div { display: flex; flex-direction: column-reverse; }
+.counts dt { font-size: 13px; color: var(--ink-2); }
+.counts dd { font: 800 34px/1.15 var(--serif); color: var(--o); }
+.months { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 20px; margin: 6px -4px 0; }
+.mini { color: inherit; text-decoration: none; }
+.mini-head { display: flex; justify-content: space-between; align-items: baseline; padding: 0 3px; }
+.mini-head b { font: 700 17px/1.5 var(--serif); }
 .mini-head span { font-size: 12px; font-weight: 600; color: var(--great); }
-.mini-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin-top: 6px; }
-.mini-grid span { display: grid; place-items: center; height: 21px; border-radius: 3px; font-size: 12px; color: var(--ink-2); }
-.mini-grid .dai-cat, .mini-grid .xung-nang { font-weight: 600; color: var(--paper-card); background: var(--great); }
-.mini-grid .xung-nang { background: var(--bad); }
-.mini-grid .tot { font-weight: 600; color: var(--great); box-shadow: inset 0 0 0 1.5px var(--good); }
-.mini-grid .xung { font-weight: 600; color: var(--bad); box-shadow: inset 0 0 0 1.5px var(--bad); }
-.legend-note { margin-top: -10px; }
+.mini-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px 1px; margin-top: 4px; }
+.mini-grid span { position: relative; z-index: 0; display: grid; place-items: center; height: 22px; font-size: 12px; color: var(--ink-2); }
+.mini-grid :is(.dai-cat, .xung-nang, .tot, .xung) { font-weight: 600; color: var(--o); }
+.mini-grid :is(.dai-cat, .xung-nang) { color: var(--paper-card); }
+.mini-grid :is(.dai-cat, .xung-nang)::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--o); clip-path: var(--mang); }
+.mini-grid :is(.tot, .xung) { box-shadow: inset 0 0 0 1.5px var(--o); border-radius: 2px; }
+.mini-grid .co-kieng::after { top: -1px; right: -1px; width: 5px; height: 5px; }
+.mini-grid .co-kieng.thuong::after { top: 0; right: 2px; }
+.mini-grid .co-kieng:not(.thuong)::after { box-shadow: 0 0 0 1px var(--paper-card); }
+.legend-note { margin-top: -6px; }
 .year-more { display: flex; align-items: center; justify-content: center; min-height: 44px; }
 
 /* Xuất lịch */

@@ -15,7 +15,7 @@ Mẫu tham chiếu: thư mục `mau-thiet-ke` nằm cạnh repo. Bố cục và 
 | Đậm | Đại cát (19 ngày) và xung nặng (12 ngày) | Mảng màu tràn lên mép trên, chữ và số màu giấy; đại cát có đầm sen, xung nặng có sóng dâng |
 | Nhẹ | Ngày lành, xung tuổi, ngày thường | Tờ giấy xé mép; dải mây cho ngày lành, dải sóng cho xung tuổi, một nét bút cho ngày thường |
 
-Lịch tháng dùng mức đậm: mảng vàng `moon` cao khoảng một phần tư màn hình, đầm sen, tên tháng 44px và dòng "2027, tháng 5 đến tháng 6 âm" chữ `ink`. Chưa làm: năm, Tổng quan, chuyển động.
+Lịch tháng dùng mức đậm: mảng vàng `moon` cao khoảng một phần tư màn hình, đầm sen, tên tháng 44px và dòng "2027, tháng 5 đến tháng 6 âm" chữ `ink`. Lịch năm cũng vậy, cùng nền vàng, hình là mặt trời son mang chữ 丁未 mọc trên sóng xanh (thay con dấu). Chưa làm: Tổng quan, chuyển động.
 
 - **Điểm nhấn duy nhất là số ngày**, in như mộc bản: mép hơi sờn, có vân gỗ ngang. Mọi thứ quanh nó giữ yên.
 - **Chữ đọc luôn nằm trên nền phẳng.** Vân gỗ chỉ xuất hiện từ dưới dòng loại ngày trở xuống, không cắt qua chữ nhỏ.
@@ -108,7 +108,9 @@ Mặt trăng: pha = 2π·(ngày âm − 1)/29.5. Nửa đầu tháng âm sáng b
 
 Lịch tháng từ trên xuống: mảng đầm sen, hàng lọc việc bằng chữ có nét bút dưới mục đang chọn, lưới đặt thẳng trên giấy, chú giải, rồi hai danh sách (đại cát, ngày xung) là các dòng ngăn bằng nét mảnh, số ngày 26px màu loại ngày. Khi lọc, ngày không phải đại cát mà hợp việc thì tô `moon` chữ `ink`, ngày không hợp thì mờ đi.
 
-Ngày có kiêng chính thêm một chấm `bad` 7px ở góc trên phải ô (lịch năm 4px); trên ô có màu thì chấm có viền `paper-card`. Chú giải "Có điều kiêng chính", chỉ hiện khi có hồ sơ.
+Ngày có kiêng chính thêm một chấm `bad` 7px ở góc trên phải ô (lịch năm 5px); trên ô có màu thì chấm có viền `paper-card`. Chú giải "Có điều kiêng chính", chỉ hiện khi có hồ sơ.
+
+Lịch năm từ trên xuống: mảng bình minh với "Năm 2027", 3 số đếm 34px không khung, chú giải, 12 tháng nhỏ 2 cột đặt thẳng trên giấy, tên tháng 17px, ô ngày cao 22px.
 
 Mùng 1 và rằm có chấm `moon` 5px dưới số âm, số âm in đậm, chú giải "Mùng 1 và rằm". Mùng 1 Tết ghi "Tết" thay cho "1/1".
 
