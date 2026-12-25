@@ -10,3 +10,6 @@ data/*.ics
 # Hai mục dưới có ghi họ tên / ngày sinh trong nội dung
 CLAUDE.md
 reference/
+# Hai mục dưới có chi tiết lá số và hoàn cảnh riêng
+CHANG-2.md
+prompts/
