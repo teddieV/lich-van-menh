@@ -6,7 +6,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 
-const C = { paper: '#f2e8d3', card: '#fbf6ea', ink: '#1c1915', great: '#1f5a3f', good: '#2e6a4e', bad: '#a33526', deep: '#7e2519', rose: '#f0c3ad' };
+const C = { paper: '#f2e8d3', card: '#fbf6ea', ink: '#1c1915', great: '#1f5a3f', moon: '#c79a3b', good: '#2e6a4e', bad: '#a33526', deep: '#7e2519', rose: '#f0c3ad' };
 const f = (n) => n.toFixed(1);
 
 const FILTERS = `
@@ -21,6 +21,9 @@ const petal = (x, y, a, L, W, fill, line, sw) =>
 const lotus = (x, y, s, fill, line, sw) =>
   [[[-52, 52, -27, 27, 0], 1.02, 0.25], [[-86, 86, -64, 64], 0.92, 0.21], [[-38, 38, -13, 13], 0.7, 0.21]]
     .flatMap(([angles, l, w]) => angles.map((a) => petal(x, y, a, s * l, s * w, fill, line, sw))).join('');
+
+/** Nụ sen ba cánh. */
+const bud = (x, y, s, fill, line, sw) => [-16, 16, 0].map((a) => petal(x, y, a, s, s * 0.24, fill, line, sw)).join('');
 
 function leaf(x, y, rx, ry, fill, line, sw) {
   let edge = '';
@@ -99,10 +102,10 @@ function cloud(x, y, s, m, fill, line, sw) {
 
 const W = 390;
 const H = 396;
+const HT = 196; // mảng màu của lịch tháng
 /** Mảng màu tràn mép trên. Lớp lót đặc phía trên để chữ nhỏ không bị vân gỗ cắt qua. */
-function plate(color, art) {
-  const edge = `M-6 -6H396V${H}Q360 ${H + 5} 330 ${H - 1}T260 ${H + 2}T190 ${H - 2}T110 ${H + 3}T40 ${H - 1}T-6 ${H + 2}Z`;
-  return [W, H + 10, 2.5, `<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".68" stop-color="#fff"/><stop offset=".9" stop-color="#000"/></linearGradient><mask id="solid" maskUnits="userSpaceOnUse" x="0" y="0" width="390" height="250"><rect width="390" height="250" fill="url(#fade)"/></mask><clipPath id="edge"><path d="${edge}"/></clipPath>
+function plate(color, art, h = H, edge = `M-6 -6H396V${h}Q360 ${h + 5} 330 ${h - 1}T260 ${h + 2}T190 ${h - 2}T110 ${h + 3}T40 ${h - 1}T-6 ${h + 2}Z`, dac = [0.68, 0.9]) {
+  return [W, h + 10, 2.5, `<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="${dac[0]}" stop-color="#fff"/><stop offset="${dac[1]}" stop-color="#000"/></linearGradient><mask id="solid" maskUnits="userSpaceOnUse" x="0" y="0" width="390" height="250"><rect width="390" height="250" fill="url(#fade)"/></mask><clipPath id="edge"><path d="${edge}"/></clipPath>
 <rect width="390" height="250" fill="${color}" mask="url(#solid)"/><g filter="url(#grain)"><path d="${edge}" fill="${color}"/><g clip-path="url(#edge)">${art}</g></g>`];
 }
 
@@ -112,6 +115,14 @@ const pond = [
   lotus(58, H - 74, 52, C.rose, C.great, 2.2), lotus(338, H - 104, 56, C.rose, C.great, 2.2),
   `<path d="M-4 ${H - 8}Q40 ${H - 14} 90 ${H - 8}T190 ${H - 8}T290 ${H - 8}T396 ${H - 9}" stroke="${C.card}" stroke-width="2" fill="none"/>`,
 ].join('');
+
+/** Đầm sen lúc trời vàng, chỉ cao nửa mảng để chừa chỗ cho tên tháng. */
+const pondThang = [
+  stem(330, HT + 4, 322, HT - 62, C.great), stem(270, HT, 268, HT - 34, C.great), stem(60, HT, 58, HT - 20, C.great),
+  leaf(378, HT - 26, 70, 22, C.great, C.moon, 2), leaf(212, HT - 10, 74, 17, C.great, C.moon, 2), leaf(18, HT - 14, 72, 20, C.great, C.moon, 2),
+  lotus(322, HT - 52, 56, C.card, C.bad, 2.2), bud(268, HT - 28, 40, C.card, C.bad, 2), bud(66, HT - 14, 30, C.card, C.bad, 1.8),
+].join('');
+const mepThang = `M-6 -6H396V${HT}Q350 ${HT + 4} 310 ${HT - 1}T220 ${HT + 2}T120 ${HT - 2}T40 ${HT + 2}T-6 ${HT}Z`;
 
 const seal = (han, bg) => [72, 72, 3, `<g filter="url(#stamp)" transform="translate(3 3) rotate(-5 33 33)"><path d="M4 6Q18 2 33 4T62 5Q65 20 62 34T61 61Q46 64 32 62T5 61Q2 46 4 32T4 6Z" fill="${bg}"/><path d="M9 10Q32 7 57 10Q59 33 57 57Q33 59 9 57Q7 33 9 10Z" fill="none" stroke="${C.card}" stroke-width="1.8"/><text x="33" y="47" font-family="H" font-size="40" font-weight="700" text-anchor="middle" fill="${C.card}" stroke="${C.card}" stroke-width=".8">${han}</text></g>`];
 
@@ -134,6 +145,7 @@ function paper() {
 const ART = {
   'sen': plate(C.great, pond),
   'song': plate(C.bad, swell(W, H, 26, C.bad, C.deep, C.card, 2)),
+  'sen-thang': plate(C.moon, pondThang, HT, mepThang, [0.52, 0.66]),
   'dai-may': [342, 48, 3, `<g filter="url(#rough)">${cloud(58, 43, 18, 1, C.card, C.good, 1.7)}${cloud(286, 43, 18, -1, C.card, C.good, 1.7)}${cloud(171, 43, 27, 1, C.card, C.good, 1.7)}</g>`],
   'dai-song': [342, 40, 3, `<g filter="url(#rough)">${waves(342, 3, 19, C.bad, C.card, 1.6)}</g>`],
   'net-but': [342, 12, 3, `<path d="M3 7Q70 2 170 5T339 4Q270 9 178 8T3 7Z" fill="${C.ink}" filter="url(#stamp)"/>`],

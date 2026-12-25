@@ -15,7 +15,7 @@ Mẫu tham chiếu: thư mục `mau-thiet-ke` nằm cạnh repo. Bố cục và 
 | Đậm | Đại cát (19 ngày) và xung nặng (12 ngày) | Mảng màu tràn lên mép trên, chữ và số màu giấy; đại cát có đầm sen, xung nặng có sóng dâng |
 | Nhẹ | Ngày lành, xung tuổi, ngày thường | Tờ giấy xé mép; dải mây cho ngày lành, dải sóng cho xung tuổi, một nét bút cho ngày thường |
 
-Lịch tháng dùng mức đậm (mảng vàng `moon`, đầm sen). Chưa làm: tháng, năm, Tổng quan, chuyển động.
+Lịch tháng dùng mức đậm: mảng vàng `moon` cao khoảng một phần tư màn hình, đầm sen, tên tháng 44px và dòng "2027, tháng 5 đến tháng 6 âm" chữ `ink`. Chưa làm: năm, Tổng quan, chuyển động.
 
 - **Điểm nhấn duy nhất là số ngày**, in như mộc bản: mép hơi sờn, có vân gỗ ngang. Mọi thứ quanh nó giữ yên.
 - **Chữ đọc luôn nằm trên nền phẳng.** Vân gỗ chỉ xuất hiện từ dưới dòng loại ngày trở xuống, không cắt qua chữ nhỏ.
@@ -48,11 +48,9 @@ Một tờ lịch bóc in trên giấy dó, đóng dấu son. Ấm, cổ điển
 | `bad` | `#A33526` | Ngày nên tránh, con dấu (đỏ son) |
 | `bad-deep` | `#7E2519` | Tiêu đề mục (chữ in hoa nhỏ) |
 | `gold` | `#D9B56A` | Nhãn "Lời nhắc hôm nay" trên nền mực |
-| `moon` | `#C79A3B` | Phần sáng của mặt trăng; viền ngày hợp việc khi lọc |
+| `moon` | `#C79A3B` | Phần sáng của mặt trăng; mảng màu lịch tháng; ngày hợp việc khi lọc |
 | `great` | `#1F5A3F` | Ngày đại cát (tô kín) |
-| `great-tint` | `#E3EDE4` | Nền chip việc hợp |
-| `match-tint` | `#F6E7C4` | Nền ngày hợp việc đang lọc (không phải đại cát) |
-| `bad-tint-on-ink` | `#E8A496` | Chữ đỏ trên nền mực (khối ngày xung) |
+| `match-tint` | `#F6E7C4` | Nền lời báo |
 
 Quy tắc màu:
 - Ngày tốt: viền trên tờ lịch, số ngày, nhãn, ô chọn trong dải tuần đều dùng `good`.
@@ -100,15 +98,17 @@ Google Fonts, đều có bộ chữ tiếng Việt:
 
 **Thanh chuyển màn** dính đáy ở mọi màn: 5 mục chữ (Hôm nay, Tháng, Cả năm, Tổng quan, Hồ sơ), cao 52px, mục đang mở có một nét bút `ink` phía trên. Không dùng icon.
 
-Chữ nhỏ nhất 12px (riêng thứ trong ô ngày của thẻ danh sách 11px). Vùng bấm tối thiểu 44px.
+Chữ nhỏ nhất 12px. Vùng bấm tối thiểu 44px.
 
 Mặt trăng: pha = 2π·(ngày âm − 1)/29.5. Nửa đầu tháng âm sáng bên phải, nửa sau sáng bên trái. Vẽ bằng hai cung (đường tròn ngoài + elip có bán trục ngang = r·|cos(pha)|). Có `role="img"` và `aria-label` ("Trăng hạ huyền, ngày 26 âm lịch").
 
 ## Các màn chặng 2 (đã vẽ trên canvas, chi tiết trong CHANG-2.md)
 
-4 bậc ngày trên lịch: **Đại cát** tô kín `great` · **Lành** (hợp tuổi nhưng không hợp việc lớn nào) viền 2px `good` · **Xung nặng** tô kín `bad` · **Xung tuổi** viền 2px `bad`. Ngày thường không tô.
+4 bậc ngày trên lịch: **Đại cát** tô kín `great` · **Lành** (hợp tuổi nhưng không hợp việc lớn nào) viền 2px `good` · **Xung nặng** tô kín `bad` · **Xung tuổi** viền 2px `bad`. Ngày thường không tô. Ở lịch tháng, ô có mép in không đều (`--mang` cho ô đặc, `--vien` cho ô viền).
 
-Lịch tháng: ngày có Hóa Kỵ vào cung Mệnh thêm một chấm `bad` 7px ở góc trên phải ô; trên ô tô kín thì chấm có viền `paper-card`. Có dòng chú giải, chỉ hiện khi hồ sơ có lá số.
+Lịch tháng từ trên xuống: mảng đầm sen, hàng lọc việc bằng chữ có nét bút dưới mục đang chọn, lưới đặt thẳng trên giấy, chú giải, rồi hai danh sách (đại cát, ngày xung) là các dòng ngăn bằng nét mảnh, số ngày 26px màu loại ngày. Khi lọc, ngày không phải đại cát mà hợp việc thì tô `moon` chữ `ink`, ngày không hợp thì mờ đi.
+
+Ngày có Hóa Kỵ vào cung Mệnh thêm một chấm `bad` 7px ở góc trên phải ô; trên ô tô kín thì chấm có viền `paper-card`. Có dòng chú giải, chỉ hiện khi hồ sơ có lá số.
 
 ## Ghi chú cũ (đã thay bằng canvas)
 

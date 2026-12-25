@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import oracle from '../data/days.json';
-import { hopLine, loiDan, starInfo, starNote } from '../src/core/advice';
+import { hopLine, loiDan, viecGon, starInfo, starNote } from '../src/core/advice';
 import type { DayInfo } from '../src/core/day';
 
 const days = oracle as DayInfo[];
@@ -50,4 +50,9 @@ describe('sao và lời dặn', () => {
     expect(loiDan(day('2027-07-09'))).toBe('Hoãn ký kết, quyết định lớn. Nói ít, tránh tranh cãi.');
     expect(loiDan(day('2027-07-21'))).toBe('Không cho vay, không chuyển nhà.');
   });
+});
+
+test('việc hợp viết gọn cho danh sách của lịch tháng', () => {
+  expect(viecGon(['xin-viec', 'ky-ket'])).toBe('Xin việc, ký kết');
+  expect(viecGon(['mo-hang', 'xin-viec', 'ky-ket', 'di-xa'])).toBe('Cả bốn việc');
 });

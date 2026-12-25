@@ -34,8 +34,8 @@ describe('chữ trên tờ lịch', () => {
   test('chưa có hồ sơ thì không có lý do', () => expect(dayReason(day('2027-01-03'), null)).toBeNull());
 
   test.each([
-    ['2027-07', 'tháng 5 – tháng 6 Đinh Mùi'],
-    ['2027-02', 'tháng 12 Bính Ngọ – tháng 1 Đinh Mùi'],
+    ['2027-07', 'tháng 5 đến tháng 6 âm'],
+    ['2027-02', 'tháng 12 đến tháng 1 âm'],
   ])('khoảng tháng âm của %s: %s', (month, text) => {
     expect(lunarSpan((oracle as DayInfo[]).filter((d) => d.date.startsWith(month)))).toBe(text);
   });

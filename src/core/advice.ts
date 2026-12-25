@@ -34,6 +34,9 @@ const capitalize = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 /** Danh sách việc viết liền một câu: "Mở hàng, ký kết". */
 export const viecList = (viec: Viec[]) => capitalize(viec.map((v) => VIEC_NAME[v].toLowerCase()).join(', '));
 
+/** Như trên, đủ cả bốn thì nói gọn. */
+export const viecGon = (viec: Viec[]) => (viec.length === VIEC_ALL.length ? 'Cả bốn việc' : viecList(viec));
+
 /** Dòng "Hợp: Xin việc · Ký kết"; ngày không hợp việc nào thì null. */
 export const hopLine = (d: DayInfo): string | null => (d.viecHop.length ? `Hợp: ${d.viecHop.map((v) => VIEC_NAME[v]).join(' · ')}` : null);
 

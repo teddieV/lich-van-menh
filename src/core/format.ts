@@ -27,9 +27,7 @@ export function dayReason(d: DayInfo, tuoi: CanChi | null): string | null {
 
 /** Các tháng âm mà một tháng dương đi qua, ví dụ "tháng 5 – tháng 6 Đinh Mùi". */
 export function lunarSpan(days: DayInfo[]): string {
-  const a = days[0]!.lunar;
-  const b = days.at(-1)!.lunar;
   const name = (l: LunarDate) => `tháng ${l.month}${l.leap ? ' nhuận' : ''}`;
-  if (a.month === b.month && a.year === b.year && a.leap === b.leap) return `${name(a)} ${lunarYearName(a)}`;
-  return `${name(a)}${a.year === b.year ? '' : ` ${lunarYearName(a)}`} – ${name(b)} ${lunarYearName(b)}`;
+  const [a, b] = [name(days[0]!.lunar), name(days.at(-1)!.lunar)];
+  return `${a === b ? a : `${a} đến ${b}`} âm`;
 }
