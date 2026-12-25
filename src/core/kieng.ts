@@ -99,5 +99,5 @@ export function ranhGioi(d: DayInfo, k: KiengNgay): string[] {
   });
 }
 
-/** Ngày có Hóa Kỵ vào cung Mệnh, để chấm đỏ trên lịch tháng. */
-export const kyVaoMenh = (k: KiengNgay): boolean => k.chinh.some((x) => x.nguon.some((n) => n.id === 'ky-menh'));
+/** Ngày có kiêng chính, để chấm đỏ trên lịch tháng và lịch năm. */
+export const coKiengChinh = (k: KiengNgay): boolean => k.chinh.length > 0;

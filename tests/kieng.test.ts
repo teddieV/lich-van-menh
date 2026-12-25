@@ -73,7 +73,7 @@ describe('đổi lá số thì điều kiêng đổi theo', () => {
   test('cùng ngày can Đinh, Cự Môn ở cung nào thì kiêng theo cung đó', () => {
     // 27/7/2027 là Đinh Mùi: không xung trụ nào.
     const doi = laSo.map((c) => ({ ...c, sao: c.sao.filter((s) => s !== 'Cự Môn').concat(c.cung === 'Điền Trạch' ? 'Cự Môn' : []) }));
-    expect(ids('2027-07-27', { laSo, batTu: null })).toEqual([['ky-menh']]);
+    expect(nhe('2027-07-27', { laSo, batTu: null })).toEqual(['ky-menh']);
     expect(ids('2027-07-27', { laSo: doi, batTu: null })).toEqual([]);
     expect(nhe('2027-07-27', { laSo: doi, batTu: null })).toEqual(['ky-dien-trach']);
   });
@@ -125,8 +125,10 @@ describe('hai mức', () => {
     expect(ids('2027-07-10', menh)).toEqual([]);
     expect(nhe('2027-07-10', menh)).toEqual(['ky-huynh-de', 'than-kiep-tai']);
   });
-  test('Kỵ vào Mệnh luôn là kiêng chính', () => {
-    for (const k of cal.kieng.values()) expect(k.nhe.map((x) => x.nguon[0]!.id)).not.toContain('ky-menh');
+  test('Kỵ vào Mệnh đứng một mình là lưu ý nhẹ, trùng ngày xung tuổi thì lên kiêng chính', () => {
+    const co = cal.days.filter((d) => moiDieu(cal.kieng.get(d.date)!).some((x) => x.nguon.some((n) => n.id === 'ky-menh')));
+    expect(co.length).toBeGreaterThan(20);
+    for (const d of co) expect(cal.kieng.get(d.date)!.nhe.some((x) => x.nguon[0]!.id === 'ky-menh'), d.date).toBe(d.kind !== 'HUNG');
   });
   test('trụ giờ đứng một mình là lưu ý nhẹ, trụ tháng và trụ ngày luôn là kiêng chính', () => {
     const chi = (month: number, day: number, hour: number): Menh => ({ laSo: null, batTu: { ...tan, month: { can: 0, chi: month }, day: { can: 7, chi: day }, hour: { can: 0, chi: hour } } });
@@ -166,6 +168,10 @@ describe('câu ranh giới khi việc hợp và điều kiêng cùng mảng', ()
   test('hợp xin việc mà Mão xung Dậu ở trụ tháng', () => {
     // Ngày này hợp cả mở hàng, nhưng một điều kiêng chỉ cần một câu.
     expect(cua('2027-07-23')).toEqual(['Nộp đơn chỗ mới thì được, còn rời chỗ đang làm thì khoan.']);
+  });
+  test('điều kiêng chỉ là lưu ý nhẹ thì vẫn có câu', () => {
+    const d = cal.days.find((x) => x.viecHop.includes('ky-ket') && cal.kieng.get(x.date)!.nhe.some((k) => k.nguon[0]!.id === 'ky-menh'))!;
+    expect(ranhGioi(d, cal.kieng.get(d.date)!)).toContain(RANH_GIOI['ky-ket']['ky-menh']);
   });
   test('không có việc hợp, hoặc khác mảng, thì không thêm gì', () => {
     expect(cua('2027-07-08')).toEqual([]);

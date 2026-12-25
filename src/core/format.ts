@@ -26,6 +26,12 @@ export function dayReason(d: DayInfo, tuoi: CanChi | null): string | null {
 }
 
 /** Các tháng âm mà một tháng dương đi qua, ví dụ "tháng 5 – tháng 6 Đinh Mùi". */
+/** Số âm trong ô lịch tháng, kèm tên ngày lễ nếu là Tết, mùng 1 hay rằm. */
+export function lunarCell(l: LunarDate): { text: string; le: string | null } {
+  if (l.day === 1) return l.month === 1 && !l.leap ? { text: 'Tết', le: 'Tết Nguyên Đán' } : { text: `1/${l.month}`, le: 'mùng 1' };
+  return { text: String(l.day), le: l.day === 15 ? 'rằm' : null };
+}
+
 export function lunarSpan(days: DayInfo[]): string {
   const name = (l: LunarDate) => `tháng ${l.month}${l.leap ? ' nhuận' : ''}`;
   const [a, b] = [name(days[0]!.lunar), name(days.at(-1)!.lunar)];

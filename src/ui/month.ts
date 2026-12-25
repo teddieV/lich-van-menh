@@ -1,8 +1,8 @@
 import type { Calendar } from '../calendar';
 import { loiDan, viecGon, VIEC_ALL, VIEC_NAME } from '../core/advice';
 import { bacNgay, type Bac, type DayInfo, type Viec } from '../core/day';
-import { dayOf, lunarSpan, monthOf, weekday } from '../core/format';
-import { kyVaoMenh } from '../core/kieng';
+import { dayOf, lunarCell, lunarSpan, monthOf, weekday } from '../core/format';
+import { coKiengChinh } from '../core/kieng';
 import { matchDays } from '../core/overview';
 import { dayHref, exportHref, monthHref, shiftMonth } from '../route';
 import { arrow, ending, h } from './dom';
@@ -10,21 +10,21 @@ import { arrow, ending, h } from './dom';
 const TEN_BAC: Record<Bac, string | null> = { 'dai-cat': 'đại cát', tot: 'ngày lành', 'xung-nang': 'xung nặng', xung: 'xung tuổi', thuong: null };
 const lunarShort = (d: DayInfo) => `${d.lunar.day}/${d.lunar.month}`;
 
-function cell(d: DayInfo, viec: Viec | null, today: string, menh: boolean): HTMLElement {
+function cell(d: DayInfo, viec: Viec | null, today: string, kieng: boolean): HTMLElement {
   const bac = bacNgay(d);
   const hop = viec !== null && d.viecHop.includes(viec);
-  const first = d.lunar.day === 1;
-  const label = [`${weekday(d.date)} ngày ${dayOf(d.date)}`, TEN_BAC[bac], `âm lịch ${lunarShort(d)}`, hop && `hợp ${VIEC_NAME[viec].toLowerCase()}`, menh && 'Hóa Kỵ vào Mệnh'];
+  const am = lunarCell(d.lunar);
+  const label = [`${weekday(d.date)} ngày ${dayOf(d.date)}`, TEN_BAC[bac], `âm lịch ${lunarShort(d)}`, am.le, hop && `hợp ${VIEC_NAME[viec].toLowerCase()}`, kieng && 'có điều kiêng chính'];
   return h(
     'a',
     {
-      class: `cell ${bac}${viec && !hop ? ' dim' : ''}${hop && bac === 'thuong' ? ' match' : ''}${menh ? ' ky-menh' : ''}`,
+      class: `cell ${bac}${viec && !hop ? ' dim' : ''}${hop && bac === 'thuong' ? ' match' : ''}${kieng ? ' co-kieng' : ''}`,
       href: dayHref(d.date),
       'aria-label': label.filter(Boolean).join(', '),
       'aria-current': d.date === today ? 'date' : null,
     },
     h('span', { class: 'cell-n' }, String(dayOf(d.date))),
-    h('span', { class: `cell-l${first ? ' first' : ''}` }, first ? lunarShort(d) : String(d.lunar.day)),
+    h('span', { class: `cell-l${am.le ? ' le' : ''}` }, am.text),
   );
 }
 
@@ -75,11 +75,12 @@ export function monthScreen(month: string, viec: Viec | null, cal: Calendar, tod
           v ? VIEC_NAME[v] : 'Tất cả'))),
     h('div', { class: 'month-grid' },
       h('div', { class: 'grid-head', 'aria-hidden': 'true' }, ...['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((x) => h('span', {}, x))),
-      h('div', { class: 'grid' }, ...Array.from({ length: blanks }, () => h('span', {})), ...days.map((d) => cell(d, viec, today, kyVaoMenh(cal.kieng.get(d.date)!))))),
+      h('div', { class: 'grid' }, ...Array.from({ length: blanks }, () => h('span', {})), ...days.map((d) => cell(d, viec, today, coKiengChinh(cal.kieng.get(d.date)!))))),
     h('p', { class: 'legend' },
       ...legend.map(([bac, name]) => h('span', {}, h('i', { class: `swatch ${bac}` }), name)),
       viec && h('span', {}, h('i', { class: 'swatch match' }), `Ngày khác hợp ${VIEC_NAME[viec].toLowerCase()}`),
-      !cal.thieu.laSo && h('span', {}, h('i', { class: 'dot-ky' }), 'Hóa Kỵ vào Mệnh, hỏi ý một người trước việc lớn'),
+      cal.tuoi && h('span', {}, h('i', { class: 'dot-kieng' }), 'Có điều kiêng chính'),
+      h('span', {}, h('i', { class: 'dot-le' }), 'Mùng 1 và rằm'),
       h('span', {}, 'Số nhỏ là ngày âm')),
     cal.tuoi
       ? null

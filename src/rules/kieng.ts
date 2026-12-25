@@ -45,7 +45,7 @@ const lich = (id: string, uuTien: number, muc: Ngay['xung'], cau: string[], them
 });
 
 const hoaKy = (id: string, cung: string, y: string, mang: Mang, veCung: string, cau: string[]): Luat => ({
-  id, nhan: 'Tử Vi', uuTien: cung === 'Mệnh' ? 3 : 5, y, mang, chinh: cung === 'Mệnh', cau,
+  id, nhan: 'Tử Vi', uuTien: cung === 'Mệnh' ? 3 : 5, y, mang, chinh: false, cau,
   khi: (n) => n.ky?.cung === cung,
   lyDo: (n) => `${n.ky!.sao} hóa Kỵ vào cung ${cung}`,
   giaiThich: (n) => `Theo Tứ Hóa phái Việt, ngày can ${n.can} thì sao ${n.ky!.sao} hóa Kỵ. Trong lá số của bạn, sao này nằm ở cung ${cung} (${n.ky!.chi}), nói về ${veCung}. Hóa Kỵ được hiểu là chỗ dễ vướng, nên phần này hôm nay làm chậm lại một chút.`,
