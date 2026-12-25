@@ -13,3 +13,5 @@ reference/
 # Hai mục dưới có chi tiết lá số và hoàn cảnh riêng
 CHANG-2.md
 prompts/
+# Test theo lá số thật
+*.rieng.test.ts

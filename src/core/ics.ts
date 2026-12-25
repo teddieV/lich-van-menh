@@ -1,6 +1,6 @@
-import { advice, viecList } from './advice';
-import type { DayInfo, Viec } from './day';
-import type { Reminder } from './reminder';
+import type { Calendar } from '../calendar';
+import { hopLine, viecList } from './advice';
+import { canChiName, type DayInfo, type Viec } from './day';
 
 /** Bộ lọc khi xuất: ngày đại cát, ngày xung, hoặc ngày hợp một việc. */
 export type ExportKind = 'dai-cat' | 'xung' | Viec;
@@ -41,13 +41,18 @@ function title(d: DayInfo): string {
   return `${d.daiCat ? '🟢 Đại cát' : '🟡 Hợp việc'} – ${viecList(d.viecHop).toLowerCase()}`;
 }
 
-function describe(d: DayInfo, tuoi: string | null, nhac: Reminder): string {
-  const { nen, tranh } = advice(d);
+function describe(d: DayInfo, cal: Calendar): string {
+  const tuoi = cal.tuoi && canChiName(cal.tuoi);
+  const nhac = cal.reminders.get(d.date)!;
+  const kieng = cal.kieng.get(d.date)!.map((k, i) => `${i + 1}. ${k.cau} (${k.nguon.map((n) => `${n.lyDo}. ${n.nhan}`).join('; ')})`);
+  const hop = hopLine(d);
+  // Thiếu lá số hoặc giờ sinh thì không dám nói là không có điều kiêng.
+  const du = tuoi && !cal.thieu.laSo && !cal.thieu.gioSinh;
   return [
     `Âm lịch ${d.lunar.day}/${d.lunar.month}, ngày ${d.canChi}.${tuoi && d.level ? ` Tuổi ${tuoi}: ${d.kind === 'HUNG' ? `xung${d.level === 'nặng' ? ' nặng' : ''}` : d.level}.` : ''}`,
     `Sao ${d.star} (${d.hoangDao ? 'hoàng đạo' : 'hắc đạo'}), Trực ${d.truc}.`,
-    `Nên: ${nen.join('. ')}.`,
-    `Tránh: ${tranh.join('. ')}.`,
+    ...(kieng.length ? ['Kiêng hôm nay:', ...kieng] : du ? ['Hôm nay không có điều kiêng riêng.'] : []),
+    ...(hop ? [hop] : []),
     `Giờ hoàng đạo: ${d.gioHoangDao.join(', ')}.`,
     `Hướng: Hỷ Thần ${d.huong.hyThan}, Tài Thần ${d.huong.taiThan}.`,
     `“${nhac.text}” ${nhac.author}, ${nhac.work}.`,
@@ -56,7 +61,7 @@ function describe(d: DayInfo, tuoi: string | null, nhac: Reminder): string {
 }
 
 /** File .ics cho các ngày đã chọn. UID cố định nên nhập lại thì cập nhật chứ không nhân đôi. */
-export function buildIcs(days: DayInfo[], tuoi: string | null, reminders: Map<string, Reminder>, now: Date): string {
+export function buildIcs(days: DayInfo[], cal: Calendar, now: Date): string {
   const stamp = now.toISOString().replace(/[-:]|\.\d+/g, '');
   const lines = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Lich Van Menh//VI', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
@@ -66,7 +71,7 @@ export function buildIcs(days: DayInfo[], tuoi: string | null, reminders: Map<st
     lines.push(
       'BEGIN:VEVENT', `UID:${d.date}-${loai(d)}@lich-van-menh`, `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${compact(d.date)}`, `DTEND;VALUE=DATE:${compact(nextDay(d.date))}`,
-      `SUMMARY:${escapeText(title(d))}`, `DESCRIPTION:${escapeText(describe(d, tuoi, reminders.get(d.date)!))}`, 'TRANSP:TRANSPARENT',
+      `SUMMARY:${escapeText(title(d))}`, `DESCRIPTION:${escapeText(describe(d, cal))}`, 'TRANSP:TRANSPARENT',
     );
     // Sự kiện cả ngày bắt đầu lúc 0h: lùi 4 tiếng là 20:00 tối hôm trước.
     if (d.kind === 'HUNG')

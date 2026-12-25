@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { HOA_KY, TEN_CUNG } from '../src/core/la-so';
 import { parseProfileFile, tuoiOf } from '../src/core/profile';
 
 const file = (birth: object, extra: object = {}) =>
@@ -7,7 +8,7 @@ const birth = { solar: '1990-07-15', time: '08:20', place: 'Hà Nội', coordina
 
 describe('đọc file hồ sơ', () => {
   test('đủ thông tin', () => {
-    expect(parseProfileFile(file(birth))).toEqual({ profile: { name: 'Ví Dụ', birth }, yearReport: null });
+    expect(parseProfileFile(file(birth))).toEqual({ profile: { name: 'Ví Dụ', birth }, laSo: null, yearReport: null });
   });
   test('thiếu giờ và nơi sinh vẫn dùng được', () => {
     expect(parseProfileFile(file({ solar: '1990-07-15' })).profile.birth).toEqual({ solar: '1990-07-15', time: null, place: null, coordinates: null });
@@ -21,6 +22,12 @@ describe('đọc file hồ sơ', () => {
     ['tổng quan hỏng', file(birth, { yearReport: { year: 2027 } }), /tổng quan/i],
   ])('từ chối %s', (_name, text, message) => {
     expect(() => parseProfileFile(text)).toThrow(message);
+  });
+  test('đọc được lá số Tử Vi, thiếu cung hoặc sai dạng thì từ chối', () => {
+    const laSo = TEN_CUNG.map((cung, i) => ({ cung, chi: 'Tý', sao: i < HOA_KY.length ? [HOA_KY[i]!] : [] }));
+    expect(parseProfileFile(file(birth, { laSo })).laSo).toEqual(laSo);
+    for (const hong of [laSo.slice(1), {}, [{ cung: 'Mệnh' }], laSo.map((c) => ({ ...c, sao: 'x' }))])
+      expect(() => parseProfileFile(file(birth, { laSo: hong }))).toThrow(/lá số/i);
   });
   test('đọc được tổng quan năm', () => {
     const yearReport = { year: 2027, systems: [], convergences: [], conflicts: [], focus: [] };

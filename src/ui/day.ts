@@ -1,5 +1,5 @@
 import type { Calendar } from '../calendar';
-import { advice, starInfo, starNote, viecList } from '../core/advice';
+import { hopLine, starInfo, starNote, viecList } from '../core/advice';
 import { bacNgay, type Bac, type DayInfo } from '../core/day';
 import { hoaVan, mepGiay } from '../core/hoa-van';
 import { dayOf, dayReason, lunarDayName, lunarYearName, monthOf, monthPillar, weekday } from '../core/format';
@@ -56,12 +56,31 @@ function weekStrip(date: string, cal: Calendar): HTMLElement {
   );
 }
 
+/** Tối đa 3 điều kiêng; bấm vào lý do thì mở đoạn giải thích. */
+function kiengSection(date: string, cal: Calendar, today: string): HTMLElement | null {
+  if (!cal.tuoi) return null; // chưa có hồ sơ: tờ lịch đã có lời mời nạp
+  const list = cal.kieng.get(date)!;
+  const { laSo, gioSinh } = cal.thieu;
+  const thieu = [laSo && 'lá số Tử Vi', gioSinh && 'giờ sinh'].filter(Boolean).join(' và ');
+  return h('section', { class: 'kieng' },
+    h('h2', {}, date === today ? 'Kiêng hôm nay' : `Kiêng ngày ${dayOf(date)}/${monthOf(date)}`),
+    list.length
+      ? h('ol', {}, ...list.map((k, i) => h('li', {},
+          h('span', { class: 'kieng-n', 'aria-hidden': 'true' }, String(i + 1)),
+          h('div', {},
+            h('p', { class: 'kieng-cau' }, k.cau),
+            ...k.nguon.map((n) => h('details', {},
+              h('summary', {}, h('span', {}, `${n.lyDo} `, h('b', {}, n.nhan))),
+              h('p', {}, n.giaiThich)))))))
+      : !thieu && h('p', {}, date === today ? 'Hôm nay không có điều kiêng riêng.' : 'Ngày này không có điều kiêng riêng.'),
+    thieu && h('p', { class: 'small' }, `Hồ sơ chưa có ${thieu} nên danh sách này chưa đủ. `, h('a', { href: '#/ho-so' }, 'Mở Hồ sơ')));
+}
+
 export function dayScreen(date: string, cal: Calendar, today: string, lac?: Lac): HTMLElement {
   const d = cal.byDate.get(date)!;
   const bac = bacNgay(d);
-  const xung = d.kind === 'HUNG';
   const sao = starInfo(d.star);
-  const { nen, tranh } = advice(d);
+  const hop = hopLine(d);
   const nhac = cal.reminders.get(date)!;
   const truc = trucText(d);
   const ghiChu = starNote(d);
@@ -93,8 +112,7 @@ export function dayScreen(date: string, cal: Calendar, today: string, lac?: Lac)
       h('div', {},
         h('div', { class: 'lunar-day' }, lunarDayName(d.lunar)),
         h('div', { class: 'small' }, `Ngày ${d.canChi}, tháng ${monthPillar(d.lunar)}, năm ${lunarYearName(d.lunar)}`))),
-    d.daiCat && h('p', { class: 'fit' }, `Hợp ${viecList(d.viecHop).toLowerCase()}`),
-    xung && h('p', { class: 'fit' }, 'Giữ mồm giữ miệng, hạn chế quyết định lớn'),
+    hop && h('p', { class: 'fit' }, hop),
   ];
 
   return h(
@@ -105,9 +123,7 @@ export function dayScreen(date: string, cal: Calendar, today: string, lac?: Lac)
     ...(dam
       ? [h('div', { class: `plate ${hinh}` }, ...top, kind, number), h('article', { class: 'under' }, seal, ...lunar)]
       : [...top, h('article', { class: 'sheet', style: `--mep:${mepGiay()}` }, seal, kind, number, h('div', { class: `frieze ${hinh}` }), ...lunar)]),
-    h('dl', { class: 'advice' },
-      h('dt', { class: 'nen' }, 'Nên'), h('dd', {}, nen.join('. ')),
-      h('dt', { class: 'tranh' }, 'Tránh'), h('dd', {}, tranh.join('. '))),
+    kiengSection(date, cal, today),
     h('section', { class: 'reminder' },
       h('h2', {}, date === today ? 'Lời nhắc hôm nay' : `Lời nhắc ngày ${dayOf(date)}/${monthOf(date)}`),
       h('p', { class: 'quote' }, nhac.text),

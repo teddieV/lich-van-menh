@@ -1,58 +1,25 @@
 import { describe, expect, test } from 'vitest';
 import oracle from '../data/days.json';
-import { advice, loiDan, starInfo, starNote } from '../src/core/advice';
+import { hopLine, loiDan, starInfo, starNote } from '../src/core/advice';
 import type { DayInfo } from '../src/core/day';
 
 const days = oracle as DayInfo[];
 const day = (date: string) => days.find((d) => d.date === date)!;
 
-describe('việc nên và tránh', () => {
-  test('ngày nào cũng có đủ hai mục', () => {
-    for (const d of days) {
-      const a = advice(d);
-      expect(a.nen.length, d.date).toBeGreaterThan(0);
-      expect(a.tranh.length, d.date).toBeGreaterThan(0);
-    }
-  });
-  test('ngày xung tuổi không khuyên việc lớn, kể cả khi sao tốt', () => {
-    expect(advice(days.find((x) => x.kind === 'HUNG' && x.hoangDao)!)).toEqual({
-      nen: ['Việc thường ngày, ôn bài, dọn dẹp, nghỉ ngơi', 'Việc đã hẹn cứ làm'],
-      tranh: expect.arrayContaining(['Ký kết, khởi sự việc lớn, cho vay, chuyển nhà, cãi vã']),
-    });
-  });
-  test('ngày đại cát chỉ khuyên đúng việc hợp Trực', () => {
-    // 8/6: Trực Kiến, hợp xin việc và đi xa
-    expect(advice(day('2027-06-08'))).toEqual({
-      nen: ['Phỏng vấn, nộp hồ sơ', 'Đi xa'],
-      tranh: ['Mở hàng, ký kết: Trực Kiến không hợp'],
-    });
-  });
-  test('ngày hợp cả 4 việc thì không có điều kiêng', () => {
-    expect(advice(day('2027-10-30')).tranh).toEqual(['Không có điều kiêng riêng']);
-  });
-  test('ngày tốt mà Trực không hợp việc nào thì không khuyên ký kết, đi xa', () => {
-    const a = advice(day('2027-01-03')); // Trực Phá
-    expect(a.nen).toEqual(['Gặp gỡ, học bài, việc đang làm dở']);
-    expect(a.tranh).toEqual(['Mở hàng, xin việc, ký kết, đi xa: Trực Phá không hợp']);
-  });
-  test('không ngày nào khuyên một việc mà Trực không hợp', () => {
-    const TU = { 'mo-hang': /khai trương/i, 'xin-viec': /phỏng vấn/i, 'ky-ket': /ký (kết|hợp đồng)/i, 'di-xa': /đi xa/i } as const;
-    for (const d of days)
-      for (const [viec, tu] of Object.entries(TU))
-        if (!d.viecHop.includes(viec as never)) expect(advice(d).nen.join(' '), d.date).not.toMatch(tu);
-  });
-  test('ngày Tam Nương không khuyên khởi sự', () => {
-    const d = days.find((x) => x.tamNuong && x.hoangDao && x.kind === 'THUONG')!;
-    expect(advice(d).tranh).toContain('Khởi hành xa và khởi sự (kiêng Tam Nương)');
+describe('dòng Hợp', () => {
+  test('lấy từ việc hợp của ngày, không có thì ẩn', () => {
+    expect(hopLine(day('2027-07-07'))).toBe('Hợp: Xin việc · Ký kết');
+    expect(hopLine(day('2027-04-14'))).toBeNull();
+    for (const d of days) if (d.kind === 'HUNG') expect(hopLine(d), d.date).toBeNull();
   });
 });
 
-describe('sao và phần Tránh không nói ngược nhau', () => {
+describe('ghi chú khi sao và lịch nói khác nhau', () => {
   test('sao hợp giấy tờ mà Trực không hợp ký kết thì nói rõ theo bên nào', () => {
-    expect(starNote(day('2027-04-14'))).toBe('Riêng ký kết thì Trực Nguy không hợp, nên theo phần Tránh.');
+    expect(starNote(day('2027-04-14'))).toBe('Riêng ký kết thì Trực Nguy không hợp, nên chọn ngày khác.');
   });
   test('sao tốt nhưng ngày xung tuổi', () => {
-    expect(starNote(day('2027-02-15'))).toBe('Sao tốt nhưng ngày xung tuổi, nên theo phần Tránh.');
+    expect(starNote(day('2027-02-15'))).toBe('Sao tốt nhưng ngày xung tuổi, nên theo phần Kiêng.');
   });
   test('sao và Trực cùng hướng, hoặc sao hắc đạo, thì không cần ghi thêm', () => {
     expect(starNote(day('2027-07-07'))).toBeNull(); // Minh Đường, hợp xin việc

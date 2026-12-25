@@ -1,6 +1,7 @@
 import './fonts.css';
 import './style.css';
 import { buildCalendar } from './calendar';
+import { batTu } from './core/battu';
 import { tuoiOf } from './core/profile';
 import { parseRoute } from './route';
 import { loadProfile } from './store';
@@ -12,7 +13,11 @@ import { profileScreen } from './ui/profile';
 import { yearScreen } from './ui/year';
 
 let profile = loadProfile();
-const calendarOf = () => buildCalendar(profile ? tuoiOf(profile.profile.birth.solar) : null);
+const calendarOf = () => {
+  if (!profile) return buildCalendar(null);
+  const { solar, time } = profile.profile.birth;
+  return buildCalendar(tuoiOf(solar), { laSo: profile.laSo, batTu: time ? batTu(solar, time) : null });
+};
 let calendar = calendarOf();
 let lastPath = '';
 

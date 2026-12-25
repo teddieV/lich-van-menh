@@ -1,6 +1,7 @@
 import { solarToLunar } from './amlich';
 import type { Place } from './astro';
 import { yearCanChi, type CanChi } from './day';
+import { checkLaSo, type LaSo } from './la-so';
 import { buildReport, type YearReport } from './year-report';
 
 export interface Birth {
@@ -15,6 +16,8 @@ export interface Profile {
 }
 export interface ProfileFile {
   profile: Profile;
+  /** 12 cung Tử Vi; file tạo trước khi có mục Kiêng thì chưa có phần này. */
+  laSo: LaSo | null;
   yearReport: YearReport | null;
 }
 
@@ -42,6 +45,17 @@ export function parseProfileFile(text: string): ProfileFile {
   if (coordinates !== null && !(Math.abs(coordinates.lat) < 66 && Math.abs(coordinates.lon) <= 180))
     throw new Error('Tọa độ nơi sinh trong file không hợp lệ.');
 
+  let laSo: LaSo | null = null;
+  if (data.laSo) {
+    try {
+      laSo = checkLaSo(data.laSo.map((c: any) => {
+        if (typeof c.chi !== 'string' || !Array.isArray(c.sao)) throw new Error();
+        return { cung: String(c.cung), chi: c.chi, sao: c.sao.map(String) };
+      }));
+    } catch {
+      throw new Error('Phần lá số Tử Vi trong file bị hỏng. Hãy tạo lại file hồ sơ.');
+    }
+  }
   let yearReport: YearReport | null = null;
   if (data.yearReport) {
     try {
@@ -55,6 +69,7 @@ export function parseProfileFile(text: string): ProfileFile {
       name: String(data.profile.name ?? ''),
       birth: { solar, time, place, coordinates: coordinates && { lat: coordinates.lat, lon: coordinates.lon } },
     },
+    laSo,
     yearReport,
   };
 }

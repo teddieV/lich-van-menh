@@ -4,7 +4,7 @@ import { buildIcs, pickDays, type ExportKind } from '../src/core/ics';
 
 const cal = buildCalendar({ can: 9, chi: 7 });
 const now = new Date('2026-12-25T00:00:00Z');
-const make = (kind: ExportKind) => buildIcs(pickDays(cal.days, kind), 'Quý Mùi', cal.reminders, now);
+const make = (kind: ExportKind) => buildIcs(pickDays(cal.days, kind), cal, now);
 const events = (ics: string) => ics.replace(/\r\n /g, '').split('BEGIN:VEVENT').slice(1);
 const event = (kind: ExportKind, date: string) => events(make(kind)).find((e) => e.includes(`UID:${date}-`))!;
 
@@ -39,8 +39,15 @@ describe('nội dung sự kiện', () => {
   test('đủ âm lịch, sao, Trực, việc, giờ, hướng, lời nhắc', () => {
     const e = event('dai-cat', '2027-07-11').replaceAll('\\,', ',');
     const nhac = cal.reminders.get('2027-07-11')!;
-    for (const text of ['Âm lịch 8/6', 'Kim Đường (hoàng đạo)', 'Trực Thành', 'Nên: ', 'Tránh: ', 'Giờ hoàng đạo: ', 'Hỷ Thần Tây Nam, Tài Thần Tây Nam', nhac.author, 'chỉ để tham khảo'])
+    for (const text of ['Âm lịch 8/6', 'Kim Đường (hoàng đạo)', 'Trực Thành', 'Hợp: Mở hàng · Xin việc · Ký kết · Đi xa', 'Giờ hoàng đạo: ', 'Hỷ Thần Tây Nam, Tài Thần Tây Nam', nhac.author, 'chỉ để tham khảo'])
       expect(e).toContain(text);
+  });
+  test('ghi Kiêng hôm nay kèm lý do và nguồn, không còn Nên/Tránh viết sẵn', () => {
+    const e = event('xung', '2027-07-09').replaceAll('\\,', ',');
+    expect(e).toContain('Kiêng hôm nay:\\n1. Giữ mồm giữ miệng, hoãn ký kết và quyết định lớn. (Ngày Sửu xung với tuổi của bạn, can ngày cũng khắc. Lịch)');
+    // Thiếu lá số thì để trống chứ không nói là không có điều kiêng.
+    expect(event('dai-cat', '2027-07-11')).not.toMatch(/Kiêng hôm nay|không có điều kiêng/);
+    expect(make('xung') + make('dai-cat')).not.toMatch(/Nên: |Tránh: /);
   });
   test('sự kiện cả ngày, kết thúc vào hôm sau kể cả qua tháng', () => {
     for (const x of [...events(make('dai-cat')), ...events(make('xung'))]) {
@@ -54,7 +61,7 @@ describe('nội dung sự kiện', () => {
   });
   test('chưa có hồ sơ vẫn xuất được theo việc', () => {
     const chung = buildCalendar(null);
-    const ics = buildIcs(pickDays(chung.days, 'di-xa'), null, chung.reminders, now);
+    const ics = buildIcs(pickDays(chung.days, 'di-xa'), chung, now);
     expect(ics).not.toMatch(/null|undefined/);
   });
   test('mỗi dòng tối đa 75 byte và không cắt đôi ký tự', () => {

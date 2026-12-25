@@ -90,8 +90,8 @@ Google Fonts, đều có bộ chữ tiếng Việt:
 1. **Thanh điều hướng**: nút ‹ › không viền, vùng chạm 44px, giữa là thứ (Noto Serif) và "Tháng 1, 2027". Vuốt trái/phải cũng đổi ngày.
 2. **Dải tuần**: 7 ô T2–CN; số đỏ/xanh theo loại ngày; ô đang xem tô nền màu loại ngày.
 3. **Lời báo** (nền `#F6E7C4`, viền `#C79A3B`), nằm trên cùng: chỉ hiện khi hôm nay nằm ngoài lịch hoặc địa chỉ sai.
-4. **Tờ lịch**: loại ngày (chữ Noto Serif màu loại ngày) và lý do ("Ngọ lục hợp tuổi Mùi") · con dấu son xoay −5°, chỉ có ở ngày đại cát và ngày xung · số ngày ở giữa · hoa văn theo loại ngày · hàng dưới: **mặt trăng SVG vẽ đúng pha theo ngày âm** + ngày âm + can chi ngày/tháng/năm.
-5. **Nên / Tránh**: lưới 2 cột (nhãn 56px | nội dung), không kẻ. Phải nằm trọn trong màn hình đầu ở khổ 360×720.
+4. **Tờ lịch**: loại ngày (chữ Noto Serif màu loại ngày) và lý do ("Ngọ lục hợp tuổi Mùi") · con dấu son xoay −5°, chỉ có ở ngày đại cát và ngày xung · số ngày ở giữa · hoa văn theo loại ngày · hàng dưới: **mặt trăng SVG vẽ đúng pha theo ngày âm** + ngày âm + can chi ngày/tháng/năm. Cuối cùng là dòng "Hợp: Xin việc · Ký kết" lấy từ `viecHop`, không có thì ẩn.
+5. **Kiêng hôm nay** (ngày khác thì ghi "Kiêng ngày 7/7"): tối đa 3 điều, tính theo lịch, Tử Vi và Bát Tự của người dùng. Mỗi điều có số thứ tự đỏ son (Noto Serif 24px), câu hành động đậm 15px, dưới là lý do 13px kèm nhãn nguồn (Lịch / Tử Vi / Bát Tự, màu `bad-deep`). Bấm vào lý do thì mở một đoạn giải thích. Hai điều trùng ý gộp làm một và ghi cả hai nguồn. Không có điều nào thì ghi "Hôm nay không có điều kiêng riêng", không bịa thêm. Hồ sơ thiếu lá số hay giờ sinh thì nói rõ là danh sách chưa đủ. Ở khổ 360×720, điều đầu tiên phải nằm trọn trong màn hình đầu. Lời dặn nhẹ nhàng, không dọa, không hứa chắc, không nói về sức khỏe. Bảng luật: `src/rules/kieng.ts`.
 6. **Lời nhắc**: chữ thẳng trên giấy, không khung, câu ở giữa, dưới là tác giả và tác phẩm (danh ngôn thế giới). Nhãn ghi "hôm nay" chỉ khi đúng là hôm nay, còn lại ghi "Lời nhắc ngày 7/7". Lấy từ `data/loi-nhac.json`.
 7. **Sao trực nhật**: vòng tròn viền màu loại ngày chứa chữ Hán tên sao, tên sao + "hoàng đạo/hắc đạo", một dòng ý nghĩa. Sao khen việc mà ngày không hợp thì thêm một dòng nói theo bên nào.
 8. **Giờ hoàng đạo**: lưới 3 cột, chi in đậm Noto Serif + khung giờ.
@@ -107,6 +107,8 @@ Mặt trăng: pha = 2π·(ngày âm − 1)/29.5. Nửa đầu tháng âm sáng b
 ## Các màn chặng 2 (đã vẽ trên canvas, chi tiết trong CHANG-2.md)
 
 4 bậc ngày trên lịch: **Đại cát** tô kín `great` · **Lành** (hợp tuổi nhưng không hợp việc lớn nào) viền 2px `good` · **Xung nặng** tô kín `bad` · **Xung tuổi** viền 2px `bad`. Ngày thường không tô.
+
+Lịch tháng: ngày có Hóa Kỵ vào cung Mệnh thêm một chấm `bad` 7px ở góc trên phải ô; trên ô tô kín thì chấm có viền `paper-card`. Có dòng chú giải, chỉ hiện khi hồ sơ có lá số.
 
 ## Ghi chú cũ (đã thay bằng canvas)
 

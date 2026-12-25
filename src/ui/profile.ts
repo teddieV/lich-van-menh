@@ -44,11 +44,11 @@ export function profileScreen(current: ProfileFile | null, onChange: () => void,
     const place = get('place') || null;
     const coordinates = place === null ? null : place === birth?.place ? birth.coordinates : PLACES[place] ?? null;
     const next: Birth = { solar, time, place, coordinates };
-    // Tổng quan năm viết riêng cho một lá số: đổi ngày, giờ hay nơi sinh thì bản cũ không còn đúng.
+    // Lá số và Tổng quan năm làm riêng cho một lá số: đổi ngày, giờ hay nơi sinh thì bản cũ không còn đúng.
     const same = birth && birth.solar === solar && birth.time === time && birth.place === place;
-    if (current?.yearReport && !same && !confirm('Đổi ngày, giờ hoặc nơi sinh thì phần Tổng quan năm đang có sẽ bị bỏ. Vẫn lưu?')) return;
+    if ((current?.yearReport || current?.laSo) && !same && !confirm('Đổi ngày, giờ hoặc nơi sinh thì lá số Tử Vi và phần Tổng quan năm đang có sẽ bị bỏ. Vẫn lưu?')) return;
     try {
-      saveProfile({ profile: { name: get('name'), birth: next }, yearReport: same ? current!.yearReport : null });
+      saveProfile({ profile: { name: get('name'), birth: next }, laSo: same ? current!.laSo : null, yearReport: same ? current!.yearReport : null });
       onChange();
     } catch (err) {
       fail(err);
@@ -77,14 +77,14 @@ export function profileScreen(current: ProfileFile | null, onChange: () => void,
     h('header', {}, h('h1', {}, 'Hồ sơ'), h('p', { class: 'small' }, 'Chỉ lưu trong trình duyệt trên máy này, không gửi đi đâu.')),
     birth && h('section', { class: 'facts' },
       h('h2', {}, current!.profile.name || 'Hồ sơ của bạn'),
-      h('dl', {}, ...facts(birth).flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]))),
+      h('dl', {}, ...[...facts(birth), ['Lá số Tử Vi', current!.laSo ? 'Đã có, dùng cho mục Kiêng' : 'Chưa có, hãy nạp lại file hồ sơ']].flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]))),
     status,
     h('section', {},
       h('h2', { class: 'section-title' }, 'Nạp từ file'),
-      h('p', { class: 'small' }, 'Chọn file ho-so-app.json. File này có sẵn cả phần Tổng quan năm.'),
+      h('p', { class: 'small' }, 'Chọn file ho-so-app.json. File này có sẵn cả lá số Tử Vi và phần Tổng quan năm.'),
       h('label', { class: 'pick' }, 'Chọn file', file)),
     h('section', {}, h('h2', { class: 'section-title' }, birth ? 'Sửa bằng tay' : 'Hoặc nhập tay'),
-      h('p', { class: 'small' }, 'Nhập tay thì lịch vẫn tô đúng ngày theo tuổi. Riêng Tổng quan năm chỉ có trong file, app không tự viết được.'), form),
+      h('p', { class: 'small' }, 'Nhập tay thì lịch vẫn tô đúng ngày theo tuổi. Riêng lá số Tử Vi và Tổng quan năm chỉ có trong file.'), form),
     current && h('button', { type: 'button', class: 'danger', onclick: () => {
       if (!confirm('Xóa hồ sơ khỏi trình duyệt này? Muốn dùng lại thì phải nạp file hoặc nhập lại.')) return;
       clearProfile();

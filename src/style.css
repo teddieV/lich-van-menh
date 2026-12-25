@@ -122,10 +122,16 @@ main { min-height: 100dvh; display: flex; flex-direction: column; gap: 16px; pad
 .under .seal { top: -36px; right: 0; }
 .under .lunar { padding-right: 74px; }
 
-.advice { display: grid; grid-template-columns: 62px minmax(0, 1fr); row-gap: 6px; font-size: 15px; }
-.advice dt { font: 700 16px/1.45 var(--serif); }
-.nen { color: var(--good); }
-.tranh { color: var(--bad); }
+.kieng ol { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+.kieng li { display: grid; grid-template-columns: 26px minmax(0, 1fr); }
+.kieng-n { font: 800 24px/1 var(--serif); color: var(--bad); }
+.kieng-cau { font-size: 15px; line-height: 1.45; font-weight: 600; }
+.kieng summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-height: 44px; padding: 4px 0 10px; font-size: 13px; color: var(--ink-2); cursor: pointer; list-style: none; }
+.kieng summary::-webkit-details-marker { display: none; }
+.kieng summary b { color: var(--bad-deep); white-space: nowrap; }
+.kieng summary::after { content: ''; flex: none; width: 8px; height: 8px; margin: 4px 4px 0 0; border: solid var(--ink-3); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.kieng [open] summary::after { margin-top: 8px; transform: rotate(-135deg); }
+.kieng details p { padding-bottom: 12px; color: var(--ink-2); }
 .reminder { padding: 18px 0 22px; text-align: center; }
 .quote { margin-top: 8px; font: italic 600 20px/1.5 var(--serif); text-wrap: balance; }
 .quote-source { margin-top: 10px; font-size: 13px; color: var(--ink-3); }
@@ -142,6 +148,9 @@ main { min-height: 100dvh; display: flex; flex-direction: column; gap: 16px; pad
 
 /* Khối mực của các màn khác */
 .ink-block { padding: 16px 20px; border-radius: 3px; background: var(--ink); color: var(--paper); }
+
+/* Khung nhắc của các màn khác */
+.warn { padding: 12px 16px; border: 1px solid var(--bad); border-radius: 3px; color: var(--bad); font-weight: 600; text-align: center; }
 
 /* Lịch tháng */
 .month h1 { font: 800 26px/1.4 var(--serif); }
@@ -165,6 +174,10 @@ main { min-height: 100dvh; display: flex; flex-direction: column; gap: 16px; pad
 .xung-nang:is(.cell, .swatch, .date-block) { background: var(--bad); color: var(--paper-card); }
 .cell.tot, .swatch.tot { color: var(--great); box-shadow: inset 0 0 0 2px var(--good); }
 .cell.xung, .swatch.xung { color: var(--bad); box-shadow: inset 0 0 0 2px var(--bad); }
+.cell.ky-menh { position: relative; }
+.cell.ky-menh::after, .dot-ky { width: 7px; height: 7px; border-radius: 4px; background: var(--bad); }
+.cell.ky-menh::after { content: ''; position: absolute; top: 4px; right: 4px; }
+.cell:is(.dai-cat, .xung-nang).ky-menh::after { box-shadow: 0 0 0 1.5px var(--paper-card); }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--ink-2); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .swatch { width: 14px; height: 14px; border-radius: 3px; }

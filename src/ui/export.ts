@@ -1,6 +1,5 @@
 import type { Calendar } from '../calendar';
 import { VIEC_ALL, VIEC_NAME } from '../core/advice';
-import { canChiName } from '../core/day';
 import { buildIcs, pickDays, type ExportKind } from '../core/ics';
 import { exportHref } from '../route';
 import { ending, h } from './dom';
@@ -22,7 +21,7 @@ export function exportScreen(kind: ExportKind, cal: Calendar, today: string): HT
   const status = h('p', { class: 'small', role: 'status' });
   const save = () => {
     const name = `lich-van-menh-${kind}.ics`;
-    download(name, buildIcs(days, cal.tuoi && canChiName(cal.tuoi), cal.reminders, new Date()));
+    download(name, buildIcs(days, cal, new Date()));
     status.textContent = `Đã tạo ${name}, gồm ${days.length} ngày.`;
   };
   return h(
