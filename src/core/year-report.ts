@@ -11,6 +11,8 @@ export interface Claim {
   polarity: Polarity;
   /** 1 (ai cũng đúng) .. 5 (rất cụ thể). */
   specificity: number;
+  /** Mốc ngày dựa vào cung Mọc, Thiên Đỉnh hoặc nhà nên đổi theo giờ sinh. */
+  theoGioSinh?: boolean;
 }
 export interface SystemClaims {
   system: string;
@@ -78,14 +80,19 @@ export function checkFocusDays(focus: Focus[], calendar: { date: string; daiCat:
   }
 }
 
+/** Căn cứ có mốc ngày và dựa vào cung Mọc, Thiên Đỉnh hoặc nhà. */
+const mocTheoGoc = (basis: string) => /cung Mọc|Thiên Đỉnh|nhà \d/.test(basis) && /\d+\/\d+/.test(basis);
+
 /** Kiểm tra phần AI viết và tính các trường suy ra được, để độ cụ thể không do AI tự chấm lại. */
 export function buildReport(source: YearSource): YearReport {
   const byId = new Map<string, { claim: Claim; system: string }>();
-  for (const { system, claims } of source.systems) {
+  for (const { system, claims, luuY } of source.systems) {
     if (claims.length > 12) throw new Error(`${system} có quá 12 nhận định`);
     for (const claim of claims) {
       if (byId.has(claim.id)) throw new Error(`Mã nhận định bị trùng: ${claim.id}`);
       if (!claim.basis.trim()) throw new Error(`${claim.id} thiếu basis`);
+      if (claim.theoGioSinh && !luuY) throw new Error(`${claim.id} có mốc theo giờ sinh nhưng ${system} thiếu lưu ý`);
+      if (!claim.theoGioSinh && mocTheoGoc(claim.basis)) throw new Error(`${claim.id} có mốc theo giờ sinh nhưng chưa đánh dấu`);
       byId.set(claim.id, { claim, system });
     }
   }

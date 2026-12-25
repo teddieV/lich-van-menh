@@ -17,6 +17,8 @@ function dotRow(score: number, extra?: string): HTMLElement {
     extra);
 }
 
+const theoGioSinh = (c: Claim) => c.theoGioSinh && h('span', { class: 'birth-time' }, 'Mốc theo giờ sinh');
+
 type Index = Map<string, { claim: Claim; system: string }>;
 
 const systemCard = (s: SystemClaims) =>
@@ -31,7 +33,7 @@ const convergence = (c: Convergence, total: number, index: Index) =>
     h('p', {}, c.summary),
     h('div', { class: 'rows' }, ...c.claimIds.map((id) => {
       const { claim, system } = index.get(id)!;
-      return h('div', {}, sysName(system), h('span', {}, claim.basis));
+      return h('div', {}, sysName(system), h('span', {}, claim.basis, theoGioSinh(claim)));
     })),
     dotRow(c.do_cu_the, c.chungChung ? 'câu chung chung, ai cũng thấy đúng' : undefined));
 
@@ -65,7 +67,7 @@ const claimList = (s: SystemClaims, singletons: string[]) =>
       h('p', { class: 'small' }, s.cachTinh),
       ...s.claims.map((c) => h('article', { class: 'claim' },
         h('p', {}, c.claim),
-        h('p', { class: 'small' }, `${c.id}${c.timing ? ` · ${c.timing}` : ''}. Căn cứ: ${c.basis}`),
+        h('p', { class: 'small' }, `${c.id}${c.timing ? ` · ${c.timing}` : ''}. Căn cứ: ${c.basis}`, theoGioSinh(c)),
         dotRow(c.specificity, singletons.includes(c.id) ? 'chỉ hệ này nói' : undefined)))));
 
 export function overviewScreen(report: YearReport | null, today: string): HTMLElement {

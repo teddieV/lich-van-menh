@@ -31,6 +31,20 @@ describe('ghép báo cáo năm', () => {
   });
 });
 
+describe('mốc phụ thuộc giờ sinh', () => {
+  const s = (claims: Claim[]) => source({ systems: [{ system: 'Bản Đồ Sao', luuY: 'lệch', claims }, ...source().systems] });
+  test('nhận định đánh dấu theo giờ sinh thì hệ phải có lưu ý', () => {
+    const c = claim('BDS-1', { theoGioSinh: true });
+    expect(() => buildReport(s([c]))).not.toThrow();
+    expect(() => buildReport(source({ systems: [{ system: 'Bản Đồ Sao', claims: [c] }, ...source().systems] }))).toThrow(/lưu ý/);
+  });
+  test('có mốc ngày theo cung Mọc, Thiên Đỉnh hoặc nhà mà quên đánh dấu thì báo', () => {
+    expect(() => buildReport(s([claim('BDS-1', { basis: 'Sao Thổ tam hợp Thiên Đỉnh, chính xác ngày 6/2' })]))).toThrow(/BDS-1/);
+    expect(() => buildReport(s([claim('BDS-1', { basis: 'Sao Mộc trở về vị trí lúc sinh đêm 2/9' })]))).not.toThrow();
+    expect(() => buildReport(s([claim('BDS-1', { basis: 'Sao Hải Vương đi trong nhà 1 suốt năm' })]))).not.toThrow();
+  });
+});
+
 describe('từ chối dữ liệu ghép sai', () => {
   const conv = (claimIds: string[]) => source({ convergences: [{ title: 't', summary: 's', claimIds }] });
   test.each([
