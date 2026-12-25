@@ -10,6 +10,7 @@
     "test": "vitest run",
     "year:input": "node scripts/year-input.mjs",
     "year:build": "node scripts/build-year.mjs",
+    "hoa-van": "node scripts/hoa-van.mjs",
     "profile:pack": "node scripts/pack-profile.mjs"
   },
   "devDependencies": {

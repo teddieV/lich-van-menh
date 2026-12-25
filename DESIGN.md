@@ -4,6 +4,26 @@ Hướng đã chốt: **A + C** = nền "Giấy dó & Son" + số ngày to đổ
 Bản vẽ tham chiếu: canvas "Lịch Vận Mệnh 2027 – Art direction" (artboard A+C · Ngày tốt, A+C · Ngày nên tránh).
 https://claude.ai/artifact/PCjM7yUrNeLyNxmuG6tkYx
 
+## Chất liệu: mộc bản trên giấy dó (chốt 25/12/2026)
+
+Mẫu tham chiếu: thư mục `mau-thiet-ke` nằm cạnh repo. Bố cục và nội dung giữ như dưới đây, chỉ đổi chất liệu. Khi phần này và phần cũ nói khác nhau thì theo phần này.
+
+**Hai mức, trộn theo loại ngày:**
+
+| Mức | Dùng cho | Hình |
+|---|---|---|
+| Đậm | Đại cát (19 ngày) và xung nặng (12 ngày) | Mảng màu tràn lên mép trên, chữ và số màu giấy; đại cát có đầm sen, xung nặng có sóng dâng |
+| Nhẹ | Ngày lành, xung tuổi, ngày thường | Tờ giấy xé mép; dải mây cho ngày lành, dải sóng cho xung tuổi, một nét bút cho ngày thường |
+
+Lịch tháng dùng mức đậm (mảng vàng `moon`, đầm sen). Chưa làm: tháng, năm, Tổng quan, chuyển động.
+
+- **Điểm nhấn duy nhất là số ngày**, in như mộc bản: mép hơi sờn, có vân gỗ ngang. Mọi thứ quanh nó giữ yên.
+- **Chữ đọc luôn nằm trên nền phẳng.** Vân gỗ chỉ xuất hiện từ dưới dòng loại ngày trở xuống, không cắt qua chữ nhỏ.
+- **Bỏ khung hộp.** Các mục chia bằng khoảng trắng. Danh ngôn đứng thẳng trên giấy, không còn khối đen. Tiêu đề mục viết thường bằng Noto Serif, không in hoa giãn chữ.
+- **Không nói bằng màu không thôi.** Trong dải tuần, ngày tốt có chấm tròn, ngày nên tránh có dấu nhân.
+- **Con dấu** nền son; riêng ngày xung nặng dấu mực đen để nổi trên mảng đỏ.
+- **Hoa văn là ảnh vẽ sẵn** trong `src/hoa-van`, sinh bằng `npm run hoa-van`. Chỉ số ngày dùng bộ lọc SVG lúc chạy, để máy yếu cuộn vẫn mượt.
+
 ## Tinh thần
 
 Một tờ lịch bóc in trên giấy dó, đóng dấu son. Ấm, cổ điển, nhưng đọc nhanh như app lịch thường.
@@ -51,7 +71,7 @@ Google Fonts, đều có bộ chữ tiếng Việt:
 
 | Vai trò | Font | Cỡ / dòng | Đậm |
 |---|---|---|---|
-| Số ngày (màn ngày) | Noto Serif | 168px / 1 | 800 |
+| Số ngày (màn ngày) | Noto Serif | 128px nhẹ, 168px đậm / 1 | 800 |
 | Ngày âm | Noto Serif | 20px | 700 |
 | Lời nhắc | Noto Serif nghiêng | 19px / 1.45, `text-wrap: balance` | 600 |
 | Tên sao | Noto Serif | 18px | 700 |
@@ -67,18 +87,18 @@ Google Fonts, đều có bộ chữ tiếng Việt:
 
 ## Thành phần (theo thứ tự từ trên xuống ở màn chi tiết ngày)
 
-1. **Thanh điều hướng**: nút ‹ › tròn viền `line-strong`, giữa là "THÁNG 1 · 2027" (nhãn) và thứ (Noto Serif 15px). Vuốt trái/phải cũng đổi ngày.
+1. **Thanh điều hướng**: nút ‹ › không viền, vùng chạm 44px, giữa là thứ (Noto Serif) và "Tháng 1, 2027". Vuốt trái/phải cũng đổi ngày.
 2. **Dải tuần**: 7 ô T2–CN; số đỏ/xanh theo loại ngày; ô đang xem tô nền màu loại ngày.
-3. **Lời báo** (nền `#F6E7C4`, viền `#C79A3B`): chỉ hiện khi hôm nay nằm ngoài lịch hoặc địa chỉ sai.
-4. **Tờ lịch**: nhãn loại ngày (chip màu + lý do: "Ngọ lục hợp tuổi Mùi") · con dấu son xoay −5° góc trên phải, chỉ có ở ngày đại cát và ngày xung · số ngày 112px ở giữa · kẻ ngang `ink` · hàng dưới: **mặt trăng SVG vẽ đúng pha theo ngày âm** + ngày âm + can chi ngày/tháng/năm.
-5. **Nên / Tránh**: lưới 2 cột (nhãn 56px | nội dung), kẻ đứt trên dưới. Phải nằm trọn trong màn hình đầu ở khổ 360×720.
-6. **Lời nhắc**: khối nền `ink`, chữ `paper`, nhãn `gold`, câu ở giữa, dưới là tác giả và tác phẩm (danh ngôn thế giới). Nhãn ghi "hôm nay" chỉ khi đúng là hôm nay, còn lại ghi "Lời nhắc ngày 7/7". Lấy từ `data/loi-nhac.json`.
+3. **Lời báo** (nền `#F6E7C4`, viền `#C79A3B`), nằm trên cùng: chỉ hiện khi hôm nay nằm ngoài lịch hoặc địa chỉ sai.
+4. **Tờ lịch**: loại ngày (chữ Noto Serif màu loại ngày) và lý do ("Ngọ lục hợp tuổi Mùi") · con dấu son xoay −5°, chỉ có ở ngày đại cát và ngày xung · số ngày ở giữa · hoa văn theo loại ngày · hàng dưới: **mặt trăng SVG vẽ đúng pha theo ngày âm** + ngày âm + can chi ngày/tháng/năm.
+5. **Nên / Tránh**: lưới 2 cột (nhãn 56px | nội dung), không kẻ. Phải nằm trọn trong màn hình đầu ở khổ 360×720.
+6. **Lời nhắc**: chữ thẳng trên giấy, không khung, câu ở giữa, dưới là tác giả và tác phẩm (danh ngôn thế giới). Nhãn ghi "hôm nay" chỉ khi đúng là hôm nay, còn lại ghi "Lời nhắc ngày 7/7". Lấy từ `data/loi-nhac.json`.
 7. **Sao trực nhật**: vòng tròn viền màu loại ngày chứa chữ Hán tên sao, tên sao + "hoàng đạo/hắc đạo", một dòng ý nghĩa. Sao khen việc mà ngày không hợp thì thêm một dòng nói theo bên nào.
 8. **Giờ hoàng đạo**: lưới 3 cột, chi in đậm Noto Serif + khung giờ.
 9. **Hướng xuất hành**: Hỷ Thần trái, Tài Thần phải.
 10. **Chân trang**: "Tính theo lịch can chi truyền thống · chỉ để tham khảo".
 
-**Thanh chuyển màn** dính đáy ở mọi màn: 5 mục chữ (Hôm nay, Tháng, Cả năm, Tổng quan, Hồ sơ), cao 52px, mục đang mở có vạch `ink` 3px phía trên. Không dùng icon.
+**Thanh chuyển màn** dính đáy ở mọi màn: 5 mục chữ (Hôm nay, Tháng, Cả năm, Tổng quan, Hồ sơ), cao 52px, mục đang mở có một nét bút `ink` phía trên. Không dùng icon.
 
 Chữ nhỏ nhất 12px (riêng thứ trong ô ngày của thẻ danh sách 11px). Vùng bấm tối thiểu 44px.
 

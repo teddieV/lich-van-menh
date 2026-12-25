@@ -32,6 +32,8 @@ function render(): void {
     : route.screen === 'ho-so' ? profileScreen(profile, profileChanged, today())
     : dayScreen(route.date, calendar, today(), route.lac);
   document.body.replaceChildren(screen);
+  // Thanh trạng thái của điện thoại nối liền màu với mép trên của màn.
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(screen).getPropertyValue('--mep-tren').trim() || '#f2e8d3');
   // Dựng lại màn thì mất tiêu điểm bàn phím: trả về đúng nút vừa bấm.
   if (key) screen.querySelector<HTMLElement>(`[data-key="${key}"]`)?.focus({ preventScroll: true });
   const path = location.hash.split('?')[0]!;

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 /** Chỉ những loại tệp này được có trong dist; JSON, Markdown, .ics, source map đều bị chặn. */
-const ALLOWED = new Set(['.html', '.js', '.css', '.woff', '.woff2', '.png', '.webmanifest']);
+const ALLOWED = new Set(['.html', '.js', '.css', '.woff', '.woff2', '.png', '.webp', '.webmanifest']);
 const TEXT = new Set(['.html', '.js', '.css', '.webmanifest']);
 
 /** Các chuỗi chỉ có trong dữ liệu riêng: tên, ngày sinh, nơi sinh và mọi câu dài của Tổng quan năm. */
