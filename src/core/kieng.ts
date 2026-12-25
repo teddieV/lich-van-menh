@@ -1,7 +1,7 @@
-import { HOA_KY, LUAT, type Luat, type Ngay, type Nhan } from '../rules/kieng';
+import { HOA_KY, LUAT, RANH_GIOI, type Luat, type Ngay, type Nhan } from '../rules/kieng';
 import type { BatTu } from './battu';
 import { thapThan } from './battu-year';
-import { CAN, CHI, type DayInfo } from './day';
+import { CAN, CHI, type DayInfo, type Viec } from './day';
 import type { LaSo } from './la-so';
 
 /** Phần riêng của mỗi người. Thiếu lá số hoặc giờ sinh thì các nguồn đó bỏ trống, không đoán. */
@@ -24,8 +24,8 @@ export interface Kieng {
 export interface KiengNgay {
   /** Kiêng chính, tối đa 3 điều. */
   chinh: Kieng[];
-  /** Hóa Kỵ đứng một mình ở cung không phải Mệnh. */
-  nhe: Kieng | null;
+  /** Nguồn yếu đứng một mình, không cùng mảng với nguồn nào khác trong ngày. */
+  nhe: Kieng[];
   /** Tam Nương, Nguyệt Kỵ: ai cũng như nhau, không theo lá số. */
   chung: string | null;
 }
@@ -58,7 +58,7 @@ export function kiengOf(d: DayInfo, menh: Menh, chon: (id: string) => number = (
     cau: l.cau[chon(l.id) % l.cau.length]!,
     nguon: [{ id: l.id, nhan: l.nhan, lyDo: l.lyDo(n), giaiThich: l.giaiThich(n) }],
   });
-  const lenChinh = (l: Luat) => l.chinh || khop.some((x) => x.chinh && x.mang === l.mang);
+  const lenChinh = (l: Luat) => l.chinh || khop.some((x) => x !== l && x.mang === l.mang);
 
   const theoY = new Map<string, Kieng>();
   for (const l of khop.filter(lenChinh)) {
@@ -66,11 +66,10 @@ export function kiengOf(d: DayInfo, menh: Menh, chon: (id: string) => number = (
     if (co) co.nguon.push(...viet(l).nguon);
     else theoY.set(l.y, viet(l));
   }
-  const nhe = khop.find((l) => !lenChinh(l));
   const chung = d.tamNuong ? 'Tam Nương' : d.nguyetKy ? 'Nguyệt Kỵ' : null;
   return {
     chinh: [...theoY.values()].slice(0, TOI_DA),
-    nhe: nhe ? viet(nhe) : null,
+    nhe: khop.filter((l) => !lenChinh(l)).map(viet),
     chung: chung && `Kiêng chung (không theo lá số): ${chung}, tránh khởi hành xa và khởi sự.`,
   };
 }
@@ -81,10 +80,23 @@ export function kiengLich(days: DayInfo[], menh: Menh): Map<string, KiengNgay> {
   return new Map(
     days.map((d) => {
       const k = kiengOf(d, menh, (id) => lan.get(id) ?? 0);
-      for (const { id } of [...k.chinh, ...(k.nhe ? [k.nhe] : [])].flatMap((x) => x.nguon)) lan.set(id, (lan.get(id) ?? 0) + 1);
+      for (const { id } of [...k.chinh, ...k.nhe].flatMap((x) => x.nguon)) lan.set(id, (lan.get(id) ?? 0) + 1);
       return [d.date, k];
     }),
   );
+}
+
+const THU_TU_VIEC: Viec[] = ['xin-viec', 'mo-hang', 'ky-ket', 'di-xa'];
+
+/** Việc hợp và điều kiêng cùng mảng: câu nói rõ phần nào làm được, phần nào khoan. Mỗi việc, mỗi điều kiêng chỉ góp một câu. */
+export function ranhGioi(d: DayInfo, k: KiengNgay): string[] {
+  const con = new Set([...k.chinh, ...k.nhe].flatMap((x) => x.nguon.map((n) => n.id)));
+  return THU_TU_VIEC.filter((v) => d.viecHop.includes(v)).flatMap((v) => {
+    const id = [...con].find((x) => RANH_GIOI[v][x]);
+    if (!id) return [];
+    con.delete(id);
+    return RANH_GIOI[v][id]!;
+  });
 }
 
 /** Ngày có Hóa Kỵ vào cung Mệnh, để chấm đỏ trên lịch tháng. */

@@ -105,6 +105,7 @@ main { min-height: 100dvh; display: flex; flex-direction: column; gap: 16px; pad
 .moon-hatch { fill: none; stroke: #a8946a; }
 .moon-disc { fill: none; stroke: #8d7a53; stroke-width: 1.4; }
 .moon-lit { fill: var(--moon); }
+.fit-note { margin-top: 2px; font-size: 13px; color: var(--ink-2); }
 .fit { margin-top: 10px; font-weight: 600; color: var(--tone); }
 
 .plate { display: flex; flex-direction: column; gap: 14px; aspect-ratio: 390 / 406; margin: -18px -20px 0; padding: 18px 20px 0; color: var(--paper-card); background: 0 0 / 100% auto no-repeat, linear-gradient(var(--tone) 42%, transparent 42%); }

@@ -1,7 +1,9 @@
 // Bảng luật "Kiêng hôm nay". Muốn đổi câu chữ hay thêm luật thì sửa ở đây; phần xếp, gộp, lọc nằm ở src/core/kieng.ts.
+import type { Viec } from '../core/day';
+
 export { HOA_KY } from '../core/la-so';
 
-/** Mảng đời sống. Hóa Kỵ ở cung khác Mệnh chỉ thành kiêng chính khi cùng mảng với một nguồn khác trong ngày. */
+/** Mảng đời sống. Luật có `chinh: false` đứng một mình là lưu ý nhẹ, cùng mảng với một luật khác trong ngày mới thành kiêng chính. */
 export type Mang = 'quan-he' | 'tien' | 'tinh-cam' | 'cong-viec' | 'nha-o' | 'ban-than';
 export type Nhan = 'Lịch' | 'Tử Vi' | 'Bát Tự';
 
@@ -52,7 +54,7 @@ const hoaKy = (id: string, cung: string, y: string, mang: Mang, veCung: string, 
 const xungTru = (id: string, tru: 'tháng' | 'ngày' | 'giờ', y: string, mang: Mang, veTru: string, cau: string[]): Luat => {
   const tim = (n: Ngay) => n.truXung.find((t) => t.tru === tru);
   return {
-    id, nhan: 'Bát Tự', uuTien: 4, y, mang, chinh: true, cau,
+    id, nhan: 'Bát Tự', uuTien: 4, y, mang, chinh: tru !== 'giờ', cau,
     khi: (n) => tim(n) !== undefined,
     lyDo: (n) => `Ngày ${n.chi} xung chi ${tim(n)!.chi} ở trụ ${tru}`,
     giaiThich: (n) => `Trong Bát Tự, trụ ${tru} của bạn có chi ${tim(n)!.chi}, thường được xem là nói về ${veTru}. Ngày ${n.chi} đối diện với chi này nên phần đó dễ xáo trộn hơn. Nếu chưa gấp, bạn để sang ngày khác.`,
@@ -60,7 +62,7 @@ const xungTru = (id: string, tru: 'tháng' | 'ngày' | 'giờ', y: string, mang:
 };
 
 const thapThan = (id: string, ten: string, y: string, mang: Mang, nghia: string, cau: string[]): Luat => ({
-  id, nhan: 'Bát Tự', uuTien: 6, y, mang, chinh: true, cau,
+  id, nhan: 'Bát Tự', uuTien: 6, y, mang, chinh: false, cau,
   khi: (n) => n.than?.ten === ten,
   lyDo: (n) => `Can ${n.can} là ${ten} của nhật chủ ${n.than!.nhatChu}`,
   giaiThich: (n) => `Can ngày sinh của bạn là ${n.than!.nhatChu}. So với can đó, can ${n.can} của ngày này là ${ten}, ${nghia}`,
@@ -161,3 +163,34 @@ export const LUAT: Luat[] = [
     'Làm chung thì ghi ra ai làm gì, hưởng bao nhiêu; khoan cho mượn tiền.',
   ]),
 ];
+
+/** Việc hợp thuộc mảng nào, để biết khi nào nó đụng với một điều kiêng. Đi xa không thuộc mảng nào. */
+export const VIEC_MANG: Record<Viec, Mang[]> = {
+  'mo-hang': ['cong-viec', 'tien'],
+  'xin-viec': ['cong-viec'],
+  'ky-ket': ['tien', 'nha-o', 'ban-than'],
+  'di-xa': [],
+};
+
+/** Câu nói rõ ranh giới khi ngày hợp một việc mà lại kiêng điều cùng mảng: việc → mã luật → câu. */
+export const RANH_GIOI: Record<Viec, Record<string, string>> = {
+  'mo-hang': {
+    'tru-thang': 'Mở hàng đã chuẩn bị xong thì được, còn nghỉ chỗ đang làm để theo thì khoan.',
+    'tru-gio': 'Mở hàng theo đúng kế hoạch thì được, còn đổi kế hoạch giữa chừng thì khoan.',
+    'ky-tu-tuc': 'Mở hàng đã chuẩn bị xong thì được, còn dự án mới nghĩ ra thì khoan.',
+    'ky-tai-bach': 'Mở hàng trong số tiền đã tính thì được, còn chi thêm ngoài kế hoạch thì khoan.',
+    'than-kiep-tai': 'Tự mở hàng thì được, còn hùn vốn khi chưa ghi rõ phần thì khoan.',
+  },
+  'xin-viec': {
+    'tru-thang': 'Nộp đơn chỗ mới thì được, còn rời chỗ đang làm thì khoan.',
+    'tru-gio': 'Nộp đơn xin việc thì được, còn vì việc mới mà đổi hướng khóa luận thì khoan.',
+    'ky-tu-tuc': 'Nộp đơn xin việc thì được, còn mở thêm dự án riêng thì khoan.',
+  },
+  'ky-ket': {
+    'ky-tai-bach': 'Ký khoản đã tính trước thì được, còn khoản lớn mới phát sinh thì khoan.',
+    'than-kiep-tai': 'Ký giấy ghi rõ phần mỗi người thì được, còn góp tiền bằng lời hứa thì khoan.',
+    'ky-dien-trach': 'Ký giấy tờ công việc thì được, còn giấy thuê nhà thì khoan.',
+    'ky-menh': 'Ký giấy đã nhờ người đọc cùng thì được, còn tự quyết một mình thì khoan.',
+  },
+  'di-xa': {},
+};

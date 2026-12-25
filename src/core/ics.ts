@@ -1,6 +1,7 @@
 import type { Calendar } from '../calendar';
 import { hopLine, viecList } from './advice';
 import { canChiName, type DayInfo, type Viec } from './day';
+import { ranhGioi } from './kieng';
 
 /** Bộ lọc khi xuất: ngày đại cát, ngày xung, hoặc ngày hợp một việc. */
 export type ExportKind = 'dai-cat' | 'xung' | Viec;
@@ -53,9 +54,9 @@ function describe(d: DayInfo, cal: Calendar): string {
     `Âm lịch ${d.lunar.day}/${d.lunar.month}, ngày ${d.canChi}.${tuoi && d.level ? ` Tuổi ${tuoi}: ${d.kind === 'HUNG' ? `xung${d.level === 'nặng' ? ' nặng' : ''}` : d.level}.` : ''}`,
     `Sao ${d.star} (${d.hoangDao ? 'hoàng đạo' : 'hắc đạo'}), Trực ${d.truc}.`,
     ...(kieng.length ? ['Kiêng hôm nay:', ...kieng] : du ? ['Hôm nay không có điều kiêng lớn.'] : []),
-    ...(nhe ? [`Lưu ý nhẹ (Tử Vi): ${nhe.cau}`] : []),
+    ...nhe.map((k) => `Lưu ý nhẹ (${k.nguon[0]!.nhan}): ${k.cau}`),
     ...(chung ? [chung] : []),
-    ...(hop ? [hop] : []),
+    ...(hop ? [[hop + '.', ...ranhGioi(d, cal.kieng.get(d.date)!)].join(' ')] : []),
     `Giờ hoàng đạo: ${d.gioHoangDao.join(', ')}.`,
     `Hướng: Hỷ Thần ${d.huong.hyThan}, Tài Thần ${d.huong.taiThan}.`,
     `“${nhac.text}” ${nhac.author}, ${nhac.work}.`,

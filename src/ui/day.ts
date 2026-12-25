@@ -3,6 +3,7 @@ import { hopLine, starInfo, starNote, viecList } from '../core/advice';
 import { bacNgay, type Bac, type DayInfo } from '../core/day';
 import { hoaVan, mepGiay } from '../core/hoa-van';
 import { dayOf, dayReason, lunarDayName, lunarYearName, monthOf, monthPillar, weekday } from '../core/format';
+import { ranhGioi } from '../core/kieng';
 import { moon } from '../core/moon';
 import { dayHref, HOME, type Lac, monthHref, notice, shiftDate, weekOf } from '../route';
 import { arrow, ending, h, svg } from './dom';
@@ -75,9 +76,9 @@ function kiengSection(date: string, cal: Calendar, today: string): HTMLElement |
               h('summary', {}, h('span', {}, `${n.lyDo} `, h('b', {}, n.nhan))),
               h('p', {}, n.giaiThich)))))))
       : !thieu && h('p', { class: 'kieng-khong' }, date === today ? 'Hôm nay không có điều kiêng lớn.' : 'Ngày này không có điều kiêng lớn.'),
-    nhe && h('details', { class: 'kieng-nhe' },
-      h('summary', {}, h('span', {}, h('b', {}, 'Lưu ý nhẹ · Tử Vi: '), nhe.cau)),
-      h('p', {}, nhe.nguon[0]!.giaiThich)),
+    ...nhe.map((k) => h('details', { class: 'kieng-nhe' },
+      h('summary', {}, h('span', {}, h('b', {}, `Lưu ý nhẹ · ${k.nguon[0]!.nhan}: `), k.cau)),
+      h('p', {}, k.nguon[0]!.giaiThich))),
     dongChung,
     thieu && h('p', { class: 'small' }, `Hồ sơ chưa có ${thieu} nên danh sách này chưa đủ. `, h('a', { href: '#/ho-so' }, 'Mở Hồ sơ')));
 }
@@ -119,6 +120,7 @@ export function dayScreen(date: string, cal: Calendar, today: string, lac?: Lac)
         h('div', { class: 'lunar-day' }, lunarDayName(d.lunar)),
         h('div', { class: 'small' }, `Ngày ${d.canChi}, tháng ${monthPillar(d.lunar)}, năm ${lunarYearName(d.lunar)}`))),
     hop && h('p', { class: 'fit' }, hop),
+    ...ranhGioi(d, cal.kieng.get(date)!).map((c) => h('p', { class: 'fit-note' }, c)),
   ];
 
   return h(
