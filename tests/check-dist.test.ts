@@ -46,3 +46,14 @@ test('lấy chuỗi riêng tư từ hồ sơ và Tổng quan năm', () => {
   expect(t).toEqual(expect.arrayContaining(['Nguyễn Thử', '1990-01-02', '2/1/1990', 'Bệnh viện X', 'Một nhận định dài về công việc', 'Một căn cứ đủ dài của lá số']));
   expect(t).not.toContain('Tý');
 });
+
+test('lá số Tử Vi lọt vào tệp js thì báo, dù viết bằng loại dấu nháy nào', () => {
+  const laSo = [{ cung: 'Mệnh', chi: 'Tý', sao: ['Sao Một', 'Sao Hai', 'Sao Ba'] }, { cung: 'Phụ Mẫu', chi: 'Sửu', sao: ['Sao Bốn'] }];
+  const terms = privateTerms({ name: 'Nguyễn Thử', birth: { solar: '1990-01-02' } }, null, laSo);
+  put('assets/a.js', 'const s=["Sao Một","Sao Bốn"]');
+  expect(checkDist(dir, terms)).toEqual([]);
+  for (const q of ['"', "'", '`']) {
+    put('assets/a.js', `const s=[${['Sao Một', 'Sao Hai', 'Sao Ba'].map((x) => q + x + q).join(', ')}]`);
+    expect(checkDist(dir, terms), q).toHaveLength(1);
+  }
+});

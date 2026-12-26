@@ -7,8 +7,11 @@ import { pathToFileURL } from 'node:url';
 const ALLOWED = new Set(['.html', '.js', '.css', '.woff', '.woff2', '.png', '.webp', '.webmanifest']);
 const TEXT = new Set(['.html', '.js', '.css', '.webmanifest']);
 
-/** Các chuỗi chỉ có trong dữ liệu riêng: tên, ngày sinh, nơi sinh và mọi câu dài của Tổng quan năm. */
-export function privateTerms(profile, report) {
+/** Bỏ dấu nháy và khoảng trắng quanh dấu phẩy: danh sách sao viết kiểu nào cũng so được. */
+const gon = (s) => s.normalize('NFC').replace(/["'`]/g, '').replace(/\s*,\s*/g, ',');
+
+/** Các chuỗi chỉ có trong dữ liệu riêng: tên, ngày sinh, nơi sinh, mọi câu dài của Tổng quan năm và danh sách sao từng cung. */
+export function privateTerms(profile, report, laSo = null) {
   const { name, birth } = profile;
   const [y, m, d] = birth.solar.split('-');
   const terms = [name, birth.solar, `${+d}/${+m}/${y}`, `${d}/${m}/${y}`, birth.place];
@@ -17,6 +20,8 @@ export function privateTerms(profile, report) {
     else if (v && typeof v === 'object') Object.values(v).forEach(walk);
   };
   walk(report);
+  // Cung chỉ có một, hai sao thì dễ trùng với bảng sao chung nên bỏ qua.
+  for (const c of laSo ?? []) c.sao.length >= 3 && terms.push(c.sao.join(','));
   return [...new Set(terms.filter(Boolean))];
 }
 
@@ -29,8 +34,9 @@ export function checkDist(dir, terms) {
     const ext = path.extname(f.name);
     if (!ALLOWED.has(ext)) return [`Tệp không được phép: ${path.relative(dir, file)}`];
     if (!TEXT.has(ext)) return [];
-    const text = fs.readFileSync(file, 'utf8').replace(/\\u([0-9a-f]{4})/gi, (_, x) => String.fromCharCode(parseInt(x, 16))).normalize('NFC');
-    const n = terms.filter((t) => text.includes(t.normalize('NFC'))).length;
+    const text = fs.readFileSync(file, 'utf8').replace(/\\u([0-9a-f]{4})/gi, (_, x) => String.fromCharCode(parseInt(x, 16)));
+    const sach = gon(text);
+    const n = terms.filter((t) => sach.includes(gon(t))).length;
     return n ? [`${path.relative(dir, file)} chứa ${n} chuỗi lấy từ dữ liệu cá nhân`] : [];
   });
 }
@@ -39,7 +45,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const read = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null);
   const profile = read('data/profile.json');
   // Trên máy GitHub không có hồ sơ nên chỉ soát loại tệp; ở đó cũng không có gì riêng tư để lọt.
-  const terms = profile ? privateTerms(profile, read('data/year-2027.json')) : [];
+  const terms = profile ? privateTerms(profile, read('data/year-2027.json'), read('data/ho-so-app.json')?.laSo) : [];
   const errors = checkDist('dist', terms);
   if (errors.length) {
     console.error(`CHẶN: bản build có dữ liệu không được công khai\n- ${errors.join('\n- ')}`);
