@@ -64,7 +64,7 @@ function describe(d: DayInfo, cal: Calendar): string {
   ].join('\n');
 }
 
-/** File .ics cho các ngày đã chọn. UID cố định nên nhập lại thì cập nhật chứ không nhân đôi. */
+/** File .ics cho các ngày đã chọn. UID cố định nên nhập lại vào cùng một lịch thì không nhân đôi. */
 export function buildIcs(days: DayInfo[], cal: Calendar, now: Date): string {
   const stamp = now.toISOString().replace(/[-:]|\.\d+/g, '');
   const lines = [
@@ -78,6 +78,7 @@ export function buildIcs(days: DayInfo[], cal: Calendar, now: Date): string {
       `SUMMARY:${escapeText(title(d))}`, `DESCRIPTION:${escapeText(describe(d, cal))}`, 'TRANSP:TRANSPARENT',
     );
     // Sự kiện cả ngày bắt đầu lúc 0h: lùi 4 tiếng là 20:00 tối hôm trước.
+    // Google Calendar bỏ qua VALARM khi nhập (màn Xuất lịch chỉ cách đặt nhắc); giữ lại cho các app lịch khác.
     if (d.kind === 'HUNG')
       lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escapeText('Mai là ngày xung: giữ mồm giữ miệng, hoãn việc lớn')}`, 'TRIGGER:-PT4H', 'END:VALARM');
     lines.push('END:VEVENT');

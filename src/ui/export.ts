@@ -45,10 +45,13 @@ export function exportScreen(kind: ExportKind, cal: Calendar, today: string): HT
       h('p', {}, 'App Lịch có sẵn trên máy Oppo không mở được file .ics. Hãy làm trên máy tính, rồi xem trên điện thoại bằng app Google Calendar.'),
       h('ol', { class: 'steps' },
         h('li', {}, 'Mở app này trên máy tính và tải file, hoặc gửi file từ điện thoại sang.'),
-        h('li', {}, 'Vào calendar.google.com. Ở mục Lịch khác, bấm dấu cộng, chọn Tạo lịch mới và đặt tên, ví dụ “Ngày xung”. Để riêng từng loại thì sau này muốn xóa chỉ cần xóa lịch đó.'),
-        h('li', {}, 'Bấm bánh răng, chọn Cài đặt, rồi Nhập và xuất. Chọn file .ics, chọn đúng lịch vừa tạo, bấm Nhập.'),
-        h('li', {}, 'Với ngày xung: mở cài đặt của lịch đó, ở phần thông báo sự kiện cả ngày, thêm thông báo 1 ngày trước lúc 20:00. Google có thể bỏ qua giờ nhắc ghi sẵn trong file.'),
-        h('li', {}, 'Trên điện thoại, mở app Google Calendar và bật lịch vừa tạo.'))),
+        h('li', {}, 'Vào calendar.google.com. Ở mục Lịch khác, bấm dấu cộng, chọn Tạo lịch mới và đặt tên “Ngày xung”. Loại ngày khác cũng nên có lịch riêng, sau này muốn bỏ chỉ cần xóa lịch đó.'),
+        h('li', {}, h('span', {}, 'Để được nhắc trước ngày xung: mở cài đặt của lịch “Ngày xung”, tìm phần Thông báo cho sự kiện cả ngày, thêm ', h('b', {}, '1 ngày trước, lúc 20:00'), '. Google Calendar bỏ qua giờ nhắc ghi sẵn trong file, nên thiếu bước này sẽ không có nhắc.')),
+        h('li', {}, 'Trong Cài đặt, mở Nhập và xuất rồi chọn file .ics. Ở ô chọn lịch, đổi từ lịch chính sang “Ngày xung”, rồi bấm Nhập.'),
+        h('li', {}, 'Trên điện thoại, mở app Google Calendar, bật lịch “Ngày xung” và cho phép app gửi thông báo.'))),
+    h('section', {},
+      h('h2', {}, 'Khi nhập lại file mới'),
+      h('p', {}, 'Nhập vào ', h('b', {}, 'đúng lịch cũ'), ' thì không bị nhân đôi, vì mỗi ngày có một mã cố định. Nhập sang lịch khác thì Google tạo thêm một bản sao.')),
     ...ending(null, today),
   );
 }
