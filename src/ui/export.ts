@@ -46,7 +46,7 @@ export function exportScreen(kind: ExportKind, cal: Calendar, today: string): HT
       h('ol', { class: 'steps' },
         h('li', {}, 'Mở app này trên máy tính và tải file, hoặc gửi file từ điện thoại sang.'),
         h('li', {}, 'Vào calendar.google.com. Ở mục Lịch khác, bấm dấu cộng, chọn Tạo lịch mới và đặt tên “Ngày xung”. Loại ngày khác cũng nên có lịch riêng, sau này muốn bỏ chỉ cần xóa lịch đó.'),
-        h('li', {}, h('span', {}, 'Để được nhắc trước ngày xung: mở cài đặt của lịch “Ngày xung”, tìm phần Thông báo cho sự kiện cả ngày, thêm ', h('b', {}, '1 ngày trước, lúc 20:00'), '. Google Calendar bỏ qua giờ nhắc ghi sẵn trong file, nên thiếu bước này sẽ không có nhắc.')),
+        h('li', {}, h('span', {}, 'Để được nhắc trước ngày xung: mở cài đặt của lịch “Ngày xung”, tìm phần “Thông báo về sự kiện cả ngày”, thêm ', h('b', {}, '1 ngày trước, lúc 20:00'), '. Google Calendar bỏ qua giờ nhắc ghi sẵn trong file, nên thiếu bước này sẽ không có nhắc.')),
         h('li', {}, 'Trong Cài đặt, mở Nhập và xuất rồi chọn file .ics. Ở ô chọn lịch, đổi từ lịch chính sang “Ngày xung”, rồi bấm Nhập.'),
         h('li', {}, 'Trên điện thoại, mở app Google Calendar, bật lịch “Ngày xung” và cho phép app gửi thông báo.'))),
     h('section', {},
