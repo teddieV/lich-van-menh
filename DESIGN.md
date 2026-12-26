@@ -15,7 +15,9 @@ Mẫu tham chiếu: thư mục `mau-thiet-ke` nằm cạnh repo. Bố cục và 
 | Đậm | Đại cát (19 ngày) và xung nặng (12 ngày) | Mảng màu tràn lên mép trên, chữ và số màu giấy; đại cát có đầm sen, xung nặng có sóng dâng |
 | Nhẹ | Ngày lành, xung tuổi, ngày thường | Tờ giấy xé mép; dải mây cho ngày lành, dải sóng cho xung tuổi, một nét bút cho ngày thường |
 
-Lịch tháng dùng mức đậm: mảng vàng `moon` cao khoảng một phần tư màn hình, đầm sen, tên tháng 44px và dòng "2027, tháng 5 đến tháng 6 âm" chữ `ink`. Lịch năm cũng vậy, cùng nền vàng, hình là mặt trời son mang chữ 丁未 mọc trên sóng xanh (thay con dấu). Chưa làm: chuyển động; màn Xuất lịch và Hồ sơ còn kiểu cũ.
+Lịch tháng dùng mức đậm: mảng vàng `moon` cao khoảng một phần tư màn hình, đầm sen, tên tháng 44px và dòng "2027, tháng 5 đến tháng 6 âm" chữ `ink`. Lịch năm cũng vậy, cùng nền vàng, hình là mặt trời son mang chữ 丁未 mọc trên sóng xanh (thay con dấu). Chưa làm: chuyển động.
+
+Xuất lịch và Hồ sơ dùng hai màu không mang nghĩa tốt xấu: chàm `#2f3f6b` với thuyền buồm, nâu điều `#6b4420` với tờ lá số đóng dấu 命. Số ngày của mỗi loại nằm trong ô in cùng màu với lịch tháng. Bốn trụ xếp bốn cột, can trên chi dưới. Nút chính là mảng mực in (`--nut`), nút phụ là nét viền (`--nut-vien`), nút xóa chỉ là chữ đỏ gạch chân. Phần sửa tay gấp lại khi đã có hồ sơ.
 
 Tổng quan dùng mức đậm trên nền mực: trăng vàng và bốn ngôi sao (mỗi hệ một sao). Trọng tâm đẩy mạnh để trần trên giấy, số lớn và ô ngày xanh rêu, bấm ô mở màn ngày. Cảnh báo và Mâu thuẫn dùng chung khung viền đỏ đứt, tiêu đề đỏ. Mâu thuẫn cùng cỡ chữ với Điểm hội tụ và luôn hiện đủ. Độ cụ thể là 5 chấm; hội tụ có độ cụ thể ≤ 2 mang nhãn viền mực "Chung chung, ai cũng thấy đúng". Nhận định có mốc theo giờ sinh ghi chữ màu chàm `sao`: "mốc có thể lệch 2–3 tuần nếu giờ sinh sai vài phút".
 

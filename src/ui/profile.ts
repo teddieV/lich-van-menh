@@ -15,12 +15,19 @@ function facts(birth: Birth): [string, string][] {
   const planet = (name: string) => formatLongitude(chart.planets.find((p) => p.name === name)!.longitude);
   return [
     ...rows,
-    ['Bốn trụ', [bt.year, bt.month, bt.day, bt.hour].map(canChiName).join(' · ')],
     ['Nhật chủ', bt.nhatChu],
     ['Mặt Trời', planet('Mặt Trời')],
     ['Mặt Trăng', planet('Mặt Trăng')],
     ['Cung Mọc', chart.houses ? formatLongitude(chart.houses.ascendant) : 'Cần nơi sinh'],
   ];
+}
+
+/** Bốn trụ xếp cột như trên lá số Bát Tự. */
+function pillars({ solar, time }: Birth): HTMLElement | null {
+  if (!time) return null;
+  const bt = batTu(solar, time);
+  return h('dl', { class: 'tru', 'aria-label': 'Bốn trụ' }, ...([['Năm', bt.year], ['Tháng', bt.month], ['Ngày', bt.day], ['Giờ', bt.hour]] as const)
+    .map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, ...canChiName(v).split(' ').map((x) => h('span', {}, x, ' '))))));
 }
 
 /** `onChange` được gọi sau khi hồ sơ trên máy đã đổi. */
@@ -29,6 +36,7 @@ export function profileScreen(current: ProfileFile | null, onChange: () => void,
   const fail = (e: unknown) => {
     status.textContent = e instanceof Error ? e.message : String(e);
     status.classList.add('error');
+    status.scrollIntoView({ block: 'center' });
   };
   const birth = current?.profile.birth;
   const places = [...new Set([...(birth?.place ? [birth.place] : []), ...Object.keys(PLACES)])];
@@ -74,17 +82,19 @@ export function profileScreen(current: ProfileFile | null, onChange: () => void,
   return h(
     'main',
     { class: 'profile' },
-    h('header', {}, h('h1', {}, 'Hồ sơ'), h('p', { class: 'small' }, 'Chỉ lưu trong trình duyệt trên máy này, không gửi đi đâu.')),
+    h('header', { class: 'plate-thang plate-la-so' }, h('h1', {}, 'Hồ sơ'), h('p', {}, 'Chỉ lưu trong trình duyệt trên máy này, không gửi đi đâu')),
     birth && h('section', { class: 'facts' },
       h('h2', {}, current!.profile.name || 'Hồ sơ của bạn'),
-      h('dl', {}, ...[...facts(birth), ['Lá số Tử Vi', current!.laSo ? 'Đã có, dùng cho mục Kiêng' : 'Chưa có, hãy nạp lại file hồ sơ']].flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]))),
+      pillars(birth),
+      h('dl', { class: 'so-lieu' }, ...[...facts(birth), ['Lá số Tử Vi', current!.laSo ? 'Đã có, dùng cho mục Kiêng' : 'Chưa có, hãy nạp lại file hồ sơ']].map(([k, v]) => h('div', {}, h('dt', {}, k!), h('dd', {}, v!))))),
     status,
     h('section', {},
-      h('h2', { class: 'section-title' }, 'Nạp từ file'),
-      h('p', { class: 'small' }, 'Chọn file ho-so-app.json. File này có sẵn cả lá số Tử Vi và phần Tổng quan năm.'),
+      h('h2', {}, birth ? 'Nạp lại từ file' : 'Nạp từ file'),
+      h('p', {}, 'Chọn file ho-so-app.json. File này có sẵn cả lá số Tử Vi và phần Tổng quan năm.'),
       h('label', { class: 'pick' }, 'Chọn file', file)),
-    h('section', {}, h('h2', { class: 'section-title' }, birth ? 'Sửa bằng tay' : 'Hoặc nhập tay'),
-      h('p', { class: 'small' }, 'Nhập tay thì lịch vẫn tô đúng ngày theo tuổi. Riêng lá số Tử Vi và Tổng quan năm chỉ có trong file.'), form),
+    // Đã có hồ sơ thì ít khi sửa tay, nên gấp lại; chưa có thì mở sẵn.
+    h('details', { class: 'nhap-tay', open: !birth }, h('summary', {}, birth ? 'Sửa bằng tay' : 'Hoặc nhập tay'),
+      h('p', {}, 'Nhập tay thì lịch vẫn tô đúng ngày theo tuổi. Riêng lá số Tử Vi và Tổng quan năm chỉ có trong file.'), form),
     current && h('button', { type: 'button', class: 'danger', onclick: () => {
       if (!confirm('Xóa hồ sơ khỏi trình duyệt này? Muốn dùng lại thì phải nạp file hoặc nhập lại.')) return;
       clearProfile();
