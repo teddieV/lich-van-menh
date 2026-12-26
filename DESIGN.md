@@ -15,7 +15,9 @@ Mẫu tham chiếu: thư mục `mau-thiet-ke` nằm cạnh repo. Bố cục và 
 | Đậm | Đại cát (19 ngày) và xung nặng (12 ngày) | Mảng màu tràn lên mép trên, chữ và số màu giấy; đại cát có đầm sen, xung nặng có sóng dâng |
 | Nhẹ | Ngày lành, xung tuổi, ngày thường | Tờ giấy xé mép; dải mây cho ngày lành, dải sóng cho xung tuổi, một nét bút cho ngày thường |
 
-Lịch tháng dùng mức đậm: mảng vàng `moon` cao khoảng một phần tư màn hình, đầm sen, tên tháng 44px và dòng "2027, tháng 5 đến tháng 6 âm" chữ `ink`. Lịch năm cũng vậy, cùng nền vàng, hình là mặt trời son mang chữ 丁未 mọc trên sóng xanh (thay con dấu). Chưa làm: Tổng quan, chuyển động.
+Lịch tháng dùng mức đậm: mảng vàng `moon` cao khoảng một phần tư màn hình, đầm sen, tên tháng 44px và dòng "2027, tháng 5 đến tháng 6 âm" chữ `ink`. Lịch năm cũng vậy, cùng nền vàng, hình là mặt trời son mang chữ 丁未 mọc trên sóng xanh (thay con dấu). Chưa làm: chuyển động; màn Xuất lịch và Hồ sơ còn kiểu cũ.
+
+Tổng quan dùng mức đậm trên nền mực: trăng vàng và bốn ngôi sao (mỗi hệ một sao). Trọng tâm đẩy mạnh để trần trên giấy, số lớn và ô ngày xanh rêu, bấm ô mở màn ngày. Cảnh báo và Mâu thuẫn dùng chung khung viền đỏ đứt, tiêu đề đỏ. Mâu thuẫn cùng cỡ chữ với Điểm hội tụ và luôn hiện đủ. Độ cụ thể là 5 chấm; hội tụ có độ cụ thể ≤ 2 mang nhãn viền mực "Chung chung, ai cũng thấy đúng". Nhận định có mốc theo giờ sinh ghi chữ màu chàm `sao`: "mốc có thể lệch 2–3 tuần nếu giờ sinh sai vài phút".
 
 - **Điểm nhấn duy nhất là số ngày**, in như mộc bản: mép hơi sờn, có vân gỗ ngang. Mọi thứ quanh nó giữ yên.
 - **Chữ đọc luôn nằm trên nền phẳng.** Vân gỗ chỉ xuất hiện từ dưới dòng loại ngày trở xuống, không cắt qua chữ nhỏ.

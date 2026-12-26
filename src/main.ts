@@ -42,7 +42,7 @@ function render(): void {
   // Dựng lại màn thì mất tiêu điểm bàn phím: trả về đúng nút vừa bấm.
   if (key) screen.querySelector<HTMLElement>(`[data-key="${key}"]`)?.focus({ preventScroll: true });
   const path = location.hash.split('?')[0]!;
-  if (path !== lastPath) scrollTo(0, 0);
+  if (path !== lastPath) scrollTo(0, (history.state as { y?: number } | null)?.y ?? 0);
   lastPath = path;
 }
 
@@ -70,6 +70,11 @@ addEventListener('touchend', (e) => {
   document.querySelector<HTMLElement>(`a[data-nav="${dx > 0 ? 'prev' : 'next'}"]`)?.click();
 }, { passive: true });
 
+// Bấm sang màn khác thì nhớ chỗ đang đọc, để nút quay lại trả về đúng chỗ đó.
+history.scrollRestoration = 'manual';
+addEventListener('click', (e) => {
+  if ((e.target as Element).closest?.('a[href^="#"]')) history.replaceState({ y: scrollY }, '');
+}, { capture: true });
 addEventListener('hashchange', render);
 // App để nền qua nửa đêm rồi mở lại: vẽ lại để "hôm nay" đúng ngày mới.
 document.addEventListener('visibilitychange', () => {

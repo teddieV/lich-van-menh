@@ -1,4 +1,5 @@
 import { canChiName, yearCanChi, type CanChi, type DayInfo, type Viec } from './day';
+import type { SystemClaims } from './year-report';
 
 export interface BacCount {
   daiCat: number;
@@ -36,4 +37,13 @@ export function matchDays(days: DayInfo[], viec: Viec | null): { daiCat: DayInfo
 export function dots(score: number): number[] {
   const rounded = Math.round(score * 2) / 2;
   return Array.from({ length: 5 }, (_, i) => Math.min(1, Math.max(0, rounded - i)));
+}
+
+/** Hội tụ mà ai cũng thấy đúng: độ cụ thể trung bình từ 2 trở xuống. */
+export const laChungChung = (c: { do_cu_the: number }): boolean => c.do_cu_the <= 2;
+
+/** Trong các mã đã cho, mã nào có mốc ngày dựa vào giờ sinh nên có thể lệch. */
+export function mocTheoGioSinh(systems: SystemClaims[], ids: string[]): string[] {
+  const moc = new Set(systems.flatMap((s) => s.claims.filter((c) => c.theoGioSinh).map((c) => c.id)));
+  return ids.filter((id) => moc.has(id));
 }

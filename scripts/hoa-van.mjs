@@ -96,7 +96,7 @@ function cloud(x, y, s, m, fill, line, sw) {
     return `<path d="${d}" fill="none" stroke="${line}" stroke-width="${sw}" stroke-linecap="round"/>`;
   };
   const id = `c${Math.round(x)}`;
-  return `<clipPath id="${id}"><rect x="0" y="0" width="342" height="${y}"/></clipPath><g clip-path="url(#${id})">${circles(`fill="${line}"`, sw / 2)}${circles(`fill="${fill}"`, -sw / 2)}${hook(puffs[2], 1)}${hook(puffs[1], -1)}${hook(puffs[3], 1)}</g>` +
+  return `<clipPath id="${id}"><rect x="0" y="0" width="390" height="${y}"/></clipPath><g clip-path="url(#${id})">${circles(`fill="${line}"`, sw / 2)}${circles(`fill="${fill}"`, -sw / 2)}${hook(puffs[2], 1)}${hook(puffs[1], -1)}${hook(puffs[3], 1)}</g>` +
     `<path d="M${f(x - s * 2.7)} ${y}H${f(x + s * 2.7)}M${f(x + m * s * 2.1)} ${f(y - 7)}h${f(m * s * 0.9)}M${f(x - m * s * 2.2)} ${f(y - 5)}h${f(-m * s * 0.5)}" stroke="${line}" stroke-width="${sw}" stroke-linecap="round" fill="none"/>`;
 }
 
@@ -131,6 +131,14 @@ const binhMinh = [
   `<g transform="translate(0 ${HT - 52})">${waves(W, 5, 19, C.great, C.card, 1.8)}</g>`,
 ].join('');
 
+/** Đêm trăng với bốn ngôi sao, mỗi sao một hệ: hình của Tổng quan. */
+const sao4 = (x, y, r) => `<path d="M${x} ${y - r}Q${x + r * 0.14} ${y - r * 0.14} ${x + r} ${y}Q${x + r * 0.14} ${y + r * 0.14} ${x} ${y + r}Q${x - r * 0.14} ${y + r * 0.14} ${x - r} ${y}Q${x - r * 0.14} ${y - r * 0.14} ${x} ${y - r}Z" fill="${C.card}"/>`;
+const demTrang = [
+  `<circle cx="322" cy="92" r="48" fill="${C.moon}"/><circle cx="322" cy="92" r="42" fill="none" stroke="${C.ink}" stroke-width="1.6"/>`,
+  sao4(292, 28, 9), sao4(366, 26, 10), sao4(262, 128, 8), sao4(378, 148, 10),
+  cloud(338, HT - 34, 21, -1, C.ink, C.card, 1.8), cloud(60, HT - 10, 22, 1, C.ink, C.card, 1.8), cloud(214, HT - 14, 16, 1, C.ink, C.card, 1.8),
+].join('');
+
 const seal = (han, bg) => [72, 72, 3, `<g filter="url(#stamp)" transform="translate(3 3) rotate(-5 33 33)"><path d="M4 6Q18 2 33 4T62 5Q65 20 62 34T61 61Q46 64 32 62T5 61Q2 46 4 32T4 6Z" fill="${bg}"/><path d="M9 10Q32 7 57 10Q59 33 57 57Q33 59 9 57Q7 33 9 10Z" fill="none" stroke="${C.card}" stroke-width="1.8"/><text x="33" y="47" font-family="H" font-size="40" font-weight="700" text-anchor="middle" fill="${C.card}" stroke="${C.card}" stroke-width=".8">${han}</text></g>`];
 
 /** Thớ giấy dó, lặp liền mạch: sợi nào chạm mép thì vẽ thêm ở mép đối diện. */
@@ -154,6 +162,7 @@ const ART = {
   'song': plate(C.bad, swell(W, H, 26, C.bad, C.deep, C.card, 2)),
   'sen-thang': plate(C.moon, pondThang, HT, mepThang, [0.52, 0.66]),
   'binh-minh': plate(C.moon, binhMinh, HT, mepThang, [0.52, 0.66]),
+  'dem-trang': plate(C.ink, demTrang, HT, mepThang, [0.52, 0.66]),
   'dai-may': [342, 48, 3, `<g filter="url(#rough)">${cloud(58, 43, 18, 1, C.card, C.good, 1.7)}${cloud(286, 43, 18, -1, C.card, C.good, 1.7)}${cloud(171, 43, 27, 1, C.card, C.good, 1.7)}</g>`],
   'dai-song': [342, 40, 3, `<g filter="url(#rough)">${waves(342, 3, 19, C.bad, C.card, 1.6)}</g>`],
   'net-but': [342, 12, 3, `<path d="M3 7Q70 2 170 5T339 4Q270 9 178 8T3 7Z" fill="${C.ink}" filter="url(#stamp)"/>`],

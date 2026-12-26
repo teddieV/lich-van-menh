@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { buildCalendar } from '../src/calendar';
-import { countBac, dots, matchDays, yearLine } from '../src/core/overview';
+import { countBac, dots, laChungChung, matchDays, mocTheoGioSinh, yearLine } from '../src/core/overview';
+import type { SystemClaims } from '../src/core/year-report';
 
 const MUI = { can: 9, chi: 7 };
 const cal = buildCalendar(MUI);
@@ -39,3 +40,13 @@ test.each([
   [2, [1, 1, 0, 0, 0]],
   [5, [1, 1, 1, 1, 1]],
 ])('độ cụ thể %d thành 5 chấm', (score, expected) => expect(dots(score)).toEqual(expected));
+
+test.each([[1.5, true], [2, true], [2.5, false], [4, false]])('hội tụ có độ cụ thể %d: chung chung = %s', (do_cu_the, expected) =>
+  expect(laChungChung({ do_cu_the })).toBe(expected));
+
+test('chỉ các nhận định đánh dấu theo giờ sinh mới cần chú thích mốc lệch', () => {
+  const claim = (id: string, theoGioSinh?: boolean) => ({ id, theoGioSinh }) as SystemClaims['claims'][number];
+  const systems = [{ system: 'Bản Đồ Sao', claims: [claim('BDS-1', true), claim('BDS-2'), claim('BDS-3', true)] }, { system: 'Bát Tự', claims: [claim('BT-1')] }];
+  expect(mocTheoGioSinh(systems, ['BT-1', 'BDS-3', 'BDS-2', 'BDS-1'])).toEqual(['BDS-3', 'BDS-1']);
+  expect(mocTheoGioSinh(systems, ['BT-1', 'BDS-2'])).toEqual([]);
+});
